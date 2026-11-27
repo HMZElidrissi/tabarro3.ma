@@ -167,7 +167,7 @@ export default async function RootLayout({
             {/* {isProduction ? <FirebaseAnalytics /> : null} */}
             <Script
                 defer
-                src="https://umami-stats.vercel.app/script.js"
+                src="https://stats.hmzelidrissi.ma/script.js"
                 data-website-id="f5c55ad9-cc4d-4f5f-a444-402a384c6902"
             />
             <body className="antialiased bg-gray-50">
