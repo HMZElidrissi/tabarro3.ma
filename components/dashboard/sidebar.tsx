@@ -77,21 +77,21 @@ export function DashboardSidebar() {
         : user.email?.substring(0, 2).toUpperCase();
 
     return (
-        <Sidebar className="border-r border-gray-200 dark:border-gray-800">
+        <Sidebar className="border-r">
             <SidebarHeader className="px-4 py-6 flex items-center justify-center">
-                <Link href="/" className="relative block size-[100px]">
+                <Link href="/" className="relative block">
                     <Image
                         src="/logo.svg"
                         alt="Logo"
-                        width={100}
-                        height={100}
+                        width={38}
+                        height={72}
                         className="block dark:hidden"
                     />
                     <Image
                         src="/logo-white.svg"
                         alt="Logo"
-                        width={100}
-                        height={100}
+                        width={38}
+                        height={72}
                         className="hidden dark:block"
                     />
                 </Link>
@@ -128,22 +128,22 @@ export function DashboardSidebar() {
                             <DropdownMenuTrigger asChild>
                                 <SidebarMenuButton
                                     size="lg"
-                                    className="w-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                                    className="w-full hover:bg-muted transition-colors"
                                 >
-                                    <Avatar className="h-8 w-8 border-2 border-white ring-2 ring-gray-100 dark:border-gray-900 dark:ring-gray-800">
+                                    <Avatar className="h-8 w-8 ">
                                         <AvatarFallback className="bg-primary text-primary-foreground">
                                             {initials}
                                         </AvatarFallback>
                                     </Avatar>
                                     <div className="flex flex-col items-start ml-3">
-                                        <span className="font-medium text-gray-700 dark:text-gray-300">
+                                        <span className="text-sm font-medium text-foreground">
                                             {user.name || 'User'}
                                         </span>
-                                        <span className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                                        <span className="text-xs text-muted-foreground truncate">
                                             {user.email}
                                         </span>
                                     </div>
-                                    <ChevronDown className="ml-auto h-4 w-4 text-gray-500" />
+                                    <ChevronDown className="ml-auto h-4 w-4 text-muted-foreground" />
                                 </SidebarMenuButton>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent
@@ -156,7 +156,7 @@ export function DashboardSidebar() {
                                         <p className="text-sm font-medium">
                                             {user.name || 'User'}
                                         </p>
-                                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                                        <p className="text-xs text-muted-foreground">
                                             {user.email}
                                         </p>
                                     </div>

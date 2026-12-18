@@ -28,8 +28,8 @@ export default function NavItem({ item }: NavItemProps) {
             <SidebarMenuButton
                 asChild
                 className={cn(
-                    'p-5 hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors relative',
-                    isActive && 'bg-gray-100 dark:bg-gray-800 text-primary',
+                    'p-5 transition-colors relative hover:bg-muted',
+                    isActive && 'bg-muted text-foreground',
                 )}
             >
                 <Link
@@ -43,16 +43,16 @@ export default function NavItem({ item }: NavItemProps) {
                         className={cn(
                             'h-4 w-4',
                             isActive
-                                ? 'text-primary'
-                                : 'text-gray-500 dark:text-gray-400',
+                                ? 'text-brand-600 dark:text-brand-400'
+                                : 'text-muted-foreground',
                         )}
                     />
                     <span
                         className={cn(
                             'font-medium',
                             isActive
-                                ? 'text-primary'
-                                : 'text-gray-700 dark:text-gray-300',
+                                ? 'text-foreground'
+                                : 'text-muted-foreground',
                         )}
                     >
                         {item.title}

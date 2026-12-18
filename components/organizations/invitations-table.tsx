@@ -1,3 +1,5 @@
+import { format } from 'date-fns';
+import { EmptyRow } from '@/components/dashboard/empty-row';
 import {
     Table,
     TableBody,
@@ -6,54 +8,50 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
-import { format } from 'date-fns';
-import { Role } from '@/types/enums';
-import { Invitation } from '@/types/invitation';
 
-interface InvitationsTableProps {
-    invitations: Invitation[];
+interface PendingInvitation {
+    id: string;
+    email: string;
+    role: string;
+    invitedAt: Date;
+    expiresAt: Date;
+    inviter: { name: string | null; email: string };
 }
 
-export function InvitationsTable({ invitations }: InvitationsTableProps) {
+export function InvitationsTable({
+    invitations,
+}: {
+    invitations: PendingInvitation[];
+}) {
     return (
         <Table>
             <TableHeader>
                 <TableRow>
                     <TableHead>Email</TableHead>
                     <TableHead>Role</TableHead>
-                    <TableHead>Invited By</TableHead>
+                    <TableHead>Invited by</TableHead>
                     <TableHead>Sent</TableHead>
                     <TableHead>Expires</TableHead>
-                    <TableHead></TableHead>
                 </TableRow>
             </TableHeader>
             <TableBody>
                 {invitations.map(invitation => (
                     <TableRow key={invitation.id}>
                         <TableCell>{invitation.email}</TableCell>
-                        <TableCell>
-                            <Badge
-                                variant={
-                                    invitation.role === Role.ADMIN
-                                        ? 'default'
-                                        : 'secondary'
-                                }
-                            >
-                                {invitation.role}
-                            </Badge>
+                        <TableCell className="capitalize text-muted-foreground">
+                            {invitation.role.toLowerCase()}
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="text-muted-foreground">
                             {invitation.inviter.name ||
                                 invitation.inviter.email}
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="tabular-nums text-muted-foreground">
                             {format(
                                 new Date(invitation.invitedAt),
                                 'MMM d, yyyy',
                             )}
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="tabular-nums text-muted-foreground">
                             {format(
                                 new Date(invitation.expiresAt),
                                 'MMM d, yyyy',
@@ -62,11 +60,7 @@ export function InvitationsTable({ invitations }: InvitationsTableProps) {
                     </TableRow>
                 ))}
                 {invitations.length === 0 && (
-                    <TableRow>
-                        <TableCell colSpan={6} className="text-center py-6">
-                            No pending invitations
-                        </TableCell>
-                    </TableRow>
+                    <EmptyRow colSpan={5} empty="No pending invitations" />
                 )}
             </TableBody>
         </Table>

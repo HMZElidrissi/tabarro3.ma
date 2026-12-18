@@ -1,6 +1,6 @@
 'use client';
 
-import { startTransition, useActionState, useEffect, useState } from 'react';
+import { startTransition, useActionState, useEffect } from 'react';
 import {
     Card,
     CardContent,
@@ -9,7 +9,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { deleteCampaign, getCampaigns } from '@/actions/campaign';
+import { deleteCampaign } from '@/actions/campaign';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { CampaignsTable } from '@/components/campaigns/campaigns-table';
 import { ActionState } from '@/auth/middleware';
@@ -18,32 +18,23 @@ import { Role } from '@/types/enums';
 import { PaginationControls } from '@/components/custom/pagination-controls';
 
 interface CampaignsClientProps {
-    currentPage: number;
-    currentSearch: string;
-    currentStatus: string;
+    campaigns: Campaign[];
+    totalCount: number;
     userRole: Role;
     organizationId?: string;
-    currentRegion?: string;
-    currentCityId?: string;
 }
 
 const PAGE_SIZE = 10;
 
 export default function CampaignsClient({
-    currentPage,
-    currentSearch,
-    currentStatus,
+    campaigns,
+    totalCount,
     userRole,
     organizationId,
-    currentRegion,
-    currentCityId,
 }: CampaignsClientProps) {
     const router = useRouter();
     const pathname = usePathname();
     const searchParams = useSearchParams();
-    const [campaigns, setCampaigns] = useState<Campaign[]>([]);
-    const [totalCount, setTotalCount] = useState(0);
-    const [isLoading, setIsLoading] = useState(true);
     const { toast } = useToast();
     const [deleteState, deleteAction, deletePending] = useActionState<
         ActionState,
@@ -74,25 +65,13 @@ export default function CampaignsClient({
         );
     };
 
-    // Load campaigns with filters
-    useEffect(() => {
-        loadCampaigns();
-    }, [
-        currentPage,
-        currentSearch,
-        currentStatus,
-        organizationId,
-        currentRegion,
-        currentCityId,
-    ]);
-
     useEffect(() => {
         if (deleteState.success) {
             toast({
                 title: 'Success',
                 description: deleteState.success,
             });
-            loadCampaigns();
+            router.refresh();
         } else if (deleteState.error) {
             toast({
                 title: 'Error',
@@ -101,37 +80,6 @@ export default function CampaignsClient({
             });
         }
     }, [deleteState, toast]);
-
-    const loadCampaigns = async () => {
-        setIsLoading(true);
-        try {
-            const result = await getCampaigns({
-                page: currentPage,
-                pageSize: PAGE_SIZE,
-                search: currentSearch,
-                status: currentStatus as
-                    | 'upcoming'
-                    | 'ongoing'
-                    | 'completed'
-                    | undefined,
-                organizationId,
-                region: currentRegion || undefined,
-                cityId: currentCityId || undefined,
-            });
-
-            if (result) {
-                setCampaigns(result.campaigns as Campaign[]);
-                setTotalCount(result.totalCount);
-            }
-        } catch (error) {
-            toast({
-                title: 'Error',
-                description: `Failed to load campaigns: ${error instanceof Error ? error.message : 'Unknown error'}`,
-                variant: 'destructive',
-            });
-        }
-        setIsLoading(false);
-    };
 
     const handleDelete = async (campaignId: number) => {
         startTransition(async () => {
@@ -157,7 +105,6 @@ export default function CampaignsClient({
                         router.push(`/dashboard/campaigns/edit/${campaignId}`);
                     }}
                     onDeleteCampaign={handleDelete}
-                    isLoading={isLoading}
                     isDeleting={deletePending}
                     organizationId={organizationId}
                 />

@@ -8,7 +8,6 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
 import {
     DropdownMenu,
@@ -17,6 +16,9 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { EmptyRow } from '@/components/dashboard/empty-row';
+import { StatusDot, type StatusTone } from '@/components/custom/status-dot';
 import { Loader2, MoreHorizontal, Copy } from 'lucide-react';
 import { Campaign } from '@/types/campaign';
 import { Role } from '@/types/enums';
@@ -61,26 +63,21 @@ export function CampaignsTable({
         return 'In Progress';
     };
 
-    const getStatusBadgeVariant = (status: string) => {
-        switch (status) {
-            case 'Upcoming':
-                return 'secondary';
-            case 'In Progress':
-                return 'outline';
-            case 'Completed':
-                return 'default';
-            default:
-                return 'secondary';
-        }
-    };
+    const statusTone = (status: string): StatusTone =>
+        status === 'In Progress'
+            ? 'live'
+            : status === 'Upcoming'
+              ? 'upcoming'
+              : 'closed';
 
     return (
-        <div className="relative">
-            {isLoading && (
-                <div className="absolute inset-0 bg-background/50 backdrop-blur-sm flex items-center justify-center z-50">
-                    <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                </div>
+        <div
+            className={cn(
+                'relative transition-opacity',
+                isLoading && 'pointer-events-none opacity-50',
             )}
+            aria-busy={isLoading}
+        >
             <Table>
                 <TableHeader>
                     <TableRow>
@@ -124,11 +121,9 @@ export function CampaignsTable({
                                     )}
                                 </TableCell>
                                 <TableCell>
-                                    <Badge
-                                        variant={getStatusBadgeVariant(status)}
-                                    >
+                                    <StatusDot tone={statusTone(status)}>
                                         {status}
-                                    </Badge>
+                                    </StatusDot>
                                 </TableCell>
                                 <TableCell>
                                     <CampaignParticipantsTable
@@ -141,6 +136,7 @@ export function CampaignsTable({
                                             <Button
                                                 variant="ghost"
                                                 className="h-8 w-8 p-0"
+                                                aria-label="Row actions"
                                             >
                                                 <MoreHorizontal className="h-4 w-4" />
                                             </Button>
@@ -192,6 +188,9 @@ export function CampaignsTable({
                             </TableRow>
                         );
                     })}
+                    {campaigns.length === 0 && (
+                        <EmptyRow colSpan={8} empty="No campaigns yet" />
+                    )}
                 </TableBody>
             </Table>
         </div>

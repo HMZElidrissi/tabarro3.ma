@@ -6,6 +6,24 @@ import { BlogPost } from '@/types/post';
 
 const contentDirectory = path.join(process.cwd(), 'blog');
 
+/** A bad or missing date sorts as oldest instead of breaking the page. */
+function timeOf(date: unknown): number {
+    const t = new Date(String(date)).getTime();
+    return Number.isNaN(t) ? 0 : t;
+}
+
+/** Excerpts are written by hand and sometimes carry raw links or markdown. */
+function cleanExcerpt(text: unknown): string {
+    if (typeof text !== 'string') return '';
+    return text
+        .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+        .replace(/https?:\/\/\S+/g, '')
+        .replace(/[*_`#>]+/g, '')
+        .replace(/\s+/g, ' ')
+        .replace(/\s*[:–-]\s*$/, '')
+        .trim();
+}
+
 // Get all blog posts for a specific locale
 export const getBlogPosts = cache(
     async (locale: string = 'fr'): Promise<BlogPost[]> => {
@@ -33,7 +51,7 @@ export const getBlogPosts = cache(
                         id: slug,
                         title: data.title || 'Untitled',
                         slug,
-                        excerpt: data.excerpt || '',
+                        excerpt: cleanExcerpt(data.excerpt),
                         publishDate:
                             data.publishDate || new Date().toISOString(),
                         author: data.author || 'tabarro3 Team',
@@ -43,10 +61,13 @@ export const getBlogPosts = cache(
                     } as BlogPost;
                 })
                 .filter(post => post.title !== 'Untitled') // Filter out drafts
+                // Scheduled posts stay hidden from lists until their day.
+                .filter(post => timeOf(post.publishDate) <= Date.now())
+                // Newest first; posts on the same day keep a stable order.
                 .sort(
                     (a, b) =>
-                        new Date(b.publishDate).getTime() -
-                        new Date(a.publishDate).getTime(),
+                        timeOf(b.publishDate) - timeOf(a.publishDate) ||
+                        b.slug.localeCompare(a.slug),
                 );
 
             return posts;
@@ -75,7 +96,7 @@ export const getBlogPost = cache(
                 id: slug,
                 title: data.title || 'Untitled',
                 slug,
-                excerpt: data.excerpt || '',
+                excerpt: cleanExcerpt(data.excerpt),
                 publishDate: data.publishDate || new Date().toISOString(),
                 author: data.author || 'tabarro3 Team',
                 coverImage: data.coverImage || '/blog-placeholder.jpg',

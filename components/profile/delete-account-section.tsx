@@ -12,7 +12,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
-import { AlertTriangle, Loader2, Trash2 } from 'lucide-react';
+import { Loader2, Trash2 } from 'lucide-react';
 import { startTransition, useActionState, useState } from 'react';
 import { ActionState } from '@/auth/middleware';
 import { deleteAccount } from '@/actions/account';
@@ -51,23 +51,19 @@ export function DeleteAccountSection({ dict }: DeleteAccountSectionProps) {
     };
 
     return (
-        <div className="rounded-xl border border-red-500/20 bg-red-950/20 backdrop-blur-sm p-4">
-            {/* Danger zone header */}
-            <div className="flex items-center gap-2 mb-3">
-                <AlertTriangle className="h-3.5 w-3.5 text-red-400 shrink-0" />
-                <span className="text-[11px] text-red-400 uppercase tracking-wider font-semibold">
-                    {t.dangerZone}
-                </span>
-            </div>
+        <div className="space-y-3 border-t pt-6">
+            <h2 className="text-sm font-medium text-foreground">
+                {t.dangerZone}
+            </h2>
 
             <Dialog open={open} onOpenChange={handleOpenChange}>
                 <DialogTrigger asChild>
                     <Button
-                        variant="destructive"
+                        variant="outline"
                         size="sm"
-                        className="w-full gap-2 border-0 text-xs font-semibold transition-all duration-200"
+                        className="w-full gap-2 border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
                     >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="h-4 w-4" />
                         {t.trigger}
                     </Button>
                 </DialogTrigger>
@@ -75,14 +71,7 @@ export function DeleteAccountSection({ dict }: DeleteAccountSectionProps) {
                 <DialogContent className="sm:max-w-md">
                     <form onSubmit={handleSubmit}>
                         <DialogHeader>
-                            <div className="flex items-center gap-3 mb-1">
-                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-100 dark:bg-red-950">
-                                    <AlertTriangle className="h-5 w-5 text-red-600" />
-                                </div>
-                                <DialogTitle className="text-red-600">
-                                    {t.title}
-                                </DialogTitle>
-                            </div>
+                            <DialogTitle>{t.title}</DialogTitle>
                             <DialogDescription className="text-sm leading-relaxed pt-1">
                                 {t.description}
                             </DialogDescription>
@@ -108,13 +97,6 @@ export function DeleteAccountSection({ dict }: DeleteAccountSectionProps) {
                                 value={typed}
                                 onChange={e => setTyped(e.target.value)}
                                 placeholder={t.confirmPlaceholder}
-                                className={
-                                    typed.length > 0
-                                        ? isConfirmed
-                                            ? 'border-red-400 focus-visible:ring-red-400'
-                                            : 'border-orange-300 focus-visible:ring-orange-300'
-                                        : 'focus-visible:ring-red-300'
-                                }
                             />
                         </div>
 

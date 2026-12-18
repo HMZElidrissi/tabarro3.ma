@@ -21,9 +21,9 @@ export default function Footer({ dict, isRTL = false }: FooterProps) {
                             <Image
                                 src="/logo-white.svg"
                                 alt="tabarro3"
-                                width={112}
+                                width={59}
                                 height={112}
-                                className="h-20 w-20 sm:h-24 sm:w-24"
+                                className="h-14 w-auto sm:h-16"
                             />
                             <span
                                 aria-hidden="true"

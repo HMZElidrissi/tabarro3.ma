@@ -15,14 +15,17 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { EmptyRow } from '@/components/dashboard/empty-row';
 import { Loader2, Mail, MoreHorizontal } from 'lucide-react';
 import { User } from '@/types/user';
 import { getBloodGroupLabel } from '@/config/blood-group';
 
 interface ParticipantsTableProps {
     participants: User[];
-    onDeleteParticipant: (id: string) => void;
+    onDeleteParticipant: (participant: User) => void;
     onEditParticipant: (id: string) => void;
+    onVerifyEmail: (participant: User) => void;
     isLoading?: boolean;
     isDeleting?: boolean;
 }
@@ -31,16 +34,18 @@ export function ParticipantsTable({
     participants,
     onDeleteParticipant,
     onEditParticipant,
+    onVerifyEmail,
     isLoading = false,
     isDeleting = false,
 }: ParticipantsTableProps) {
     return (
-        <div className="relative">
-            {isLoading && (
-                <div className="absolute inset-0 bg-background/50 backdrop-blur-sm flex items-center justify-center z-50">
-                    <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                </div>
+        <div
+            className={cn(
+                'relative transition-opacity',
+                isLoading && 'pointer-events-none opacity-50',
             )}
+            aria-busy={isLoading}
+        >
             <Table>
                 <TableHeader>
                     <TableRow>
@@ -64,18 +69,15 @@ export function ParticipantsTable({
                                 <div className="flex flex-col gap-1.5">
                                     <span>{participant.email}</span>
                                     {participant.emailVerifiedAt == null && (
-                                        <Badge
-                                            variant="outline"
-                                            className="w-fit gap-1 rounded-full border-diesel-200 bg-diesel-50 px-2 py-0.5 text-xs font-medium text-diesel-800 dark:border-diesel-800 dark:bg-diesel-950/50 dark:text-diesel-300"
-                                        >
+                                        <span className="inline-flex w-fit items-center gap-1 text-xs text-muted-foreground">
                                             <Mail className="h-3 w-3 shrink-0" />
                                             Unverified email
-                                        </Badge>
+                                        </span>
                                     )}
                                 </div>
                             </TableCell>
                             <TableCell>
-                                <Badge variant="secondary" dir="ltr">
+                                <Badge variant="outline" dir="ltr">
                                     <span className="latin">
                                         {getBloodGroupLabel(
                                             participant.bloodGroup,
@@ -105,11 +107,12 @@ export function ParticipantsTable({
                                 )}
                             </TableCell>
                             <TableCell className="text-right">
-                                <DropdownMenu>
+                                <DropdownMenu modal={false}>
                                     <DropdownMenuTrigger asChild>
                                         <Button
                                             variant="ghost"
                                             className="h-8 w-8 p-0"
+                                            aria-label="Row actions"
                                         >
                                             <MoreHorizontal className="h-4 w-4" />
                                         </Button>
@@ -124,12 +127,20 @@ export function ParticipantsTable({
                                         >
                                             Edit details
                                         </DropdownMenuItem>
+                                        {participant.emailVerifiedAt ==
+                                            null && (
+                                            <DropdownMenuItem
+                                                onClick={() =>
+                                                    onVerifyEmail(participant)
+                                                }
+                                            >
+                                                Mark email as verified
+                                            </DropdownMenuItem>
+                                        )}
                                         <DropdownMenuItem
                                             className="text-destructive hover:text-destructive-dark"
                                             onClick={() =>
-                                                onDeleteParticipant(
-                                                    participant.id,
-                                                )
+                                                onDeleteParticipant(participant)
                                             }
                                             disabled={isDeleting}
                                         >
@@ -147,6 +158,9 @@ export function ParticipantsTable({
                             </TableCell>
                         </TableRow>
                     ))}
+                    {participants.length === 0 && (
+                        <EmptyRow colSpan={8} empty="No participants yet" />
+                    )}
                 </TableBody>
             </Table>
         </div>

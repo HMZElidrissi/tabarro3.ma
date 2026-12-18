@@ -15,9 +15,12 @@ import {
 } from '@/components/ui/select';
 import { REGIONS_AND_CITIES } from '@/config/locations';
 import { useState, useEffect } from 'react';
-import { Role } from '@/types/enums';
 
-export function OrganizationFilters() {
+export function OrganizationFilters({
+    showLocation = true,
+}: {
+    showLocation?: boolean;
+}) {
     const router = useRouter();
     const pathname = usePathname();
     const searchParams = useSearchParams();
@@ -25,11 +28,9 @@ export function OrganizationFilters() {
     const currentSearch = searchParams.get('search') ?? '';
     const currentRegion = searchParams.get('region') ?? '';
     const currentCityId = searchParams.get('cityId') ?? '';
-    const currentRole = searchParams.get('role') ?? 'all';
 
     const [selectedRegion, setSelectedRegion] = useState(currentRegion);
     const [selectedCity, setSelectedCity] = useState(currentCityId);
-    const [selectedRole, setSelectedRole] = useState(currentRole);
 
     useEffect(() => {
         setSelectedRegion(currentRegion);
@@ -37,9 +38,6 @@ export function OrganizationFilters() {
     useEffect(() => {
         setSelectedCity(currentCityId);
     }, [currentCityId]);
-    useEffect(() => {
-        setSelectedRole(currentRole);
-    }, [currentRole]);
 
     const handleRegionChange = (value: string) => {
         if (value === 'all') {
@@ -85,26 +83,6 @@ export function OrganizationFilters() {
         }
     };
 
-    const handleRoleChange = (value: string) => {
-        if (value === 'all') {
-            setSelectedRole('all');
-            router.push(
-                `${pathname}?${createQueryString({
-                    role: '',
-                    page: '1',
-                })}`,
-            );
-        } else {
-            setSelectedRole(value);
-            router.push(
-                `${pathname}?${createQueryString({
-                    role: value,
-                    page: '1',
-                })}`,
-            );
-        }
-    };
-
     const handleSearch = (term: string) => {
         router.push(
             `${pathname}?${createQueryString({
@@ -134,92 +112,84 @@ export function OrganizationFilters() {
                 <div className="flex-1 space-y-2">
                     <Label>Search</Label>
                     <Input
-                        placeholder="Search organizations and admins..."
+                        placeholder="Search by name or email"
                         defaultValue={currentSearch}
                         onChange={e => debouncedSearch(e.target.value)}
                     />
                 </div>
 
-                <div className="space-y-2">
-                    <Label>Region</Label>
-                    <Select
-                        value={selectedRegion || 'all'}
-                        onValueChange={handleRegionChange}
-                    >
-                        <SelectTrigger>
-                            <SelectValue placeholder="Filter by region" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">All Regions</SelectItem>
-                            {REGIONS_AND_CITIES.map(region => (
-                                <SelectItem
-                                    key={region.id}
-                                    value={region.id.toString()}
-                                >
-                                    {region.name}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                </div>
-
-                <div className="space-y-2">
-                    <Label>City</Label>
-                    <Select
-                        value={selectedCity || 'all'}
-                        onValueChange={handleCityChange}
-                        disabled={!selectedRegion || selectedRegion === 'all'}
-                    >
-                        <SelectTrigger>
-                            <SelectValue placeholder="Filter by city" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">All Cities</SelectItem>
-                            {selectedRegion &&
-                                selectedRegion !== 'all' &&
-                                REGIONS_AND_CITIES.find(
-                                    r => r.id.toString() === selectedRegion,
-                                )?.cities.map(city => (
-                                    <SelectItem
-                                        key={city.id}
-                                        value={city.id.toString()}
-                                    >
-                                        {city.name}
+                {showLocation && (
+                    <>
+                        <div className="space-y-2">
+                            <Label>Region</Label>
+                            <Select
+                                value={selectedRegion || 'all'}
+                                onValueChange={handleRegionChange}
+                            >
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Filter by region" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="all">
+                                        All Regions
                                     </SelectItem>
-                                ))}
-                        </SelectContent>
-                    </Select>
-                </div>
+                                    {REGIONS_AND_CITIES.map(region => (
+                                        <SelectItem
+                                            key={region.id}
+                                            value={region.id.toString()}
+                                        >
+                                            {region.name}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
 
-                <div className="space-y-2">
-                    <Label>Role</Label>
-                    <Select
-                        value={selectedRole}
-                        onValueChange={handleRoleChange}
-                    >
-                        <SelectTrigger>
-                            <SelectValue placeholder="Filter by role" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">All Roles</SelectItem>
-                            <SelectItem value={Role.ADMIN}>Admin</SelectItem>
-                            <SelectItem value={Role.ORGANIZATION}>
-                                Organization
-                            </SelectItem>
-                        </SelectContent>
-                    </Select>
-                </div>
+                        <div className="space-y-2">
+                            <Label>City</Label>
+                            <Select
+                                value={selectedCity || 'all'}
+                                onValueChange={handleCityChange}
+                                disabled={
+                                    !selectedRegion || selectedRegion === 'all'
+                                }
+                            >
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Filter by city" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="all">
+                                        All Cities
+                                    </SelectItem>
+                                    {selectedRegion &&
+                                        selectedRegion !== 'all' &&
+                                        REGIONS_AND_CITIES.find(
+                                            r =>
+                                                r.id.toString() ===
+                                                selectedRegion,
+                                        )?.cities.map(city => (
+                                            <SelectItem
+                                                key={city.id}
+                                                value={city.id.toString()}
+                                            >
+                                                {city.name}
+                                            </SelectItem>
+                                        ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    </>
+                )}
 
                 {(currentSearch ||
-                    selectedRegion !== 'all' ||
-                    selectedCity !== 'all' ||
-                    selectedRole !== 'all') && (
+                    (selectedRegion && selectedRegion !== 'all') ||
+                    (selectedCity && selectedCity !== 'all')) && (
                     <div className="flex items-end">
                         <Button
                             variant="ghost"
                             onClick={() => router.push(pathname)}
                         >
-                            <X className="w-4 h-4 mr-2" />
+                            <X className="me-2 h-4 w-4" />
                             Clear Filters
                         </Button>
                     </div>

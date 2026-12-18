@@ -21,6 +21,13 @@ import { Doughnut, Bar } from 'react-chartjs-2';
 import { getBloodGroupLabel } from '@/config/blood-group';
 import { BloodGroup } from '@/types/enums';
 
+import {
+    CHART_ACCENT,
+    CHART_GRID,
+    CHART_RAMP,
+    CHART_TICK,
+} from '@/lib/chart-colors';
+
 ChartJS.register(
     ArcElement,
     Tooltip,
@@ -75,6 +82,25 @@ export function ParticipantAnalytics({ data }: ParticipantAnalyticsProps) {
         plugins: {
             legend: {
                 position: 'bottom' as const,
+                labels: { color: CHART_TICK, usePointStyle: true },
+            },
+        },
+    };
+
+    const barOptions = {
+        ...chartOptions,
+        plugins: { ...chartOptions.plugins, legend: { display: false } },
+        scales: {
+            x: {
+                grid: { display: false },
+                border: { display: false },
+                ticks: { color: CHART_TICK },
+            },
+            y: {
+                beginAtZero: true,
+                border: { display: false },
+                grid: { color: CHART_GRID },
+                ticks: { color: CHART_TICK, stepSize: 1 },
             },
         },
     };
@@ -87,27 +113,12 @@ export function ParticipantAnalytics({ data }: ParticipantAnalyticsProps) {
             {
                 label: 'Blood Groups',
                 data: data.bloodGroups.counts,
-                backgroundColor: [
-                    'rgba(239, 68, 68, 0.8)', // Red - A+
-                    'rgba(239, 68, 68, 0.6)', // Red - A-
-                    'rgba(59, 130, 246, 0.8)', // Blue - B+
-                    'rgba(59, 130, 246, 0.6)', // Blue - B-
-                    'rgba(34, 197, 94, 0.8)', // Green - O+
-                    'rgba(34, 197, 94, 0.6)', // Green - O-
-                    'rgba(168, 85, 247, 0.8)', // Purple - AB+
-                    'rgba(168, 85, 247, 0.6)', // Purple - AB-
-                ],
-                borderColor: [
-                    'rgba(239, 68, 68, 1)',
-                    'rgba(239, 68, 68, 1)',
-                    'rgba(59, 130, 246, 1)',
-                    'rgba(59, 130, 246, 1)',
-                    'rgba(34, 197, 94, 1)',
-                    'rgba(34, 197, 94, 1)',
-                    'rgba(168, 85, 247, 1)',
-                    'rgba(168, 85, 247, 1)',
-                ],
-                borderWidth: 2,
+                backgroundColor: CHART_RAMP.slice(
+                    0,
+                    data.bloodGroups.labels.length,
+                ),
+                borderWidth: 0,
+                spacing: 2,
             },
         ],
     };
@@ -118,9 +129,8 @@ export function ParticipantAnalytics({ data }: ParticipantAnalyticsProps) {
             {
                 label: 'Participants',
                 data: data.cities.counts,
-                backgroundColor: 'rgba(99, 102, 241, 0.8)',
-                borderColor: 'rgba(99, 102, 241, 1)',
-                borderWidth: 1,
+                backgroundColor: CHART_ACCENT,
+                borderWidth: 0,
             },
         ],
     };
@@ -131,9 +141,8 @@ export function ParticipantAnalytics({ data }: ParticipantAnalyticsProps) {
             {
                 label: 'Participants',
                 data: data.participationTrend.counts,
-                backgroundColor: 'rgba(139, 92, 246, 0.8)',
-                borderColor: 'rgba(139, 92, 246, 1)',
-                borderWidth: 1,
+                backgroundColor: CHART_ACCENT,
+                borderWidth: 0,
             },
         ],
     };
@@ -165,12 +174,12 @@ export function ParticipantAnalytics({ data }: ParticipantAnalyticsProps) {
                     </TabsContent>
                     <TabsContent value="cities" className="mt-4">
                         <div className="h-[300px]">
-                            <Bar data={cityData} options={chartOptions} />
+                            <Bar data={cityData} options={barOptions} />
                         </div>
                     </TabsContent>
                     <TabsContent value="trend" className="mt-4">
                         <div className="h-[300px]">
-                            <Bar data={trendData} options={chartOptions} />
+                            <Bar data={trendData} options={barOptions} />
                         </div>
                     </TabsContent>
                 </Tabs>

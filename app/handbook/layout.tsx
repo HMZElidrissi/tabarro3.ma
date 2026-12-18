@@ -28,9 +28,9 @@ export default async function HandbookLayout({ children }: LayoutProps) {
                                 <Image
                                     src="/logo.svg"
                                     alt="tabarro3"
-                                    width={200}
+                                    width={106}
                                     height={200}
-                                    className="h-12 w-auto"
+                                    className="h-9 w-auto"
                                 />
                             </Link>
 

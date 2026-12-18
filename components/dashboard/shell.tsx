@@ -17,13 +17,13 @@ export function DashboardShell({
         <div className="w-full flex-1 space-y-4">
             <BreadcrumbNav />
 
-            <div className="p-8 pt-2 space-y-4">
-                <div className="flex items-center justify-between space-y-2">
+            <div className="space-y-6 p-8 pt-2">
+                <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
                         {header && (
-                            <h2 className="text-3xl font-bold tracking-tight">
+                            <h1 className="font-display text-3xl font-semibold tracking-tight">
                                 {header}
-                            </h2>
+                            </h1>
                         )}
                         {description && (
                             <p className="text-muted-foreground">

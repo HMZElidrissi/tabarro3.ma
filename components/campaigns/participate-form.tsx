@@ -84,6 +84,15 @@ export function ParticipateForm({
         <form action={action} className="space-y-4">
             <input type="hidden" name="campaignId" value={campaign.id} />
             <input type="hidden" name="cityId" value={campaign.cityId} />
+            {/* Honeypot: hidden from people and assistive tech, bots fill it. */}
+            <input
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="hidden"
+            />
 
             <Alert variant="information">
                 <Info className="h-4 w-4" />

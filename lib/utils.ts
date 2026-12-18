@@ -37,7 +37,8 @@ export const getStatusColor = (status: string) => {
 };
 
 export function formatDate(dateString: string, localeCode: string = 'fr') {
-    const date = parseISO(dateString);
+    const date = parseISO(String(dateString));
+    if (Number.isNaN(date.getTime())) return '';
 
     const locales = {
         fr: fr,
@@ -47,7 +48,7 @@ export function formatDate(dateString: string, localeCode: string = 'fr') {
 
     const locale = locales[localeCode as keyof typeof locales] || fr;
 
-    return format(date, 'dd MMMM yyyy', { locale });
+    return format(date, 'd MMMM yyyy', { locale });
 }
 
 /**
@@ -113,4 +114,10 @@ export function normalizeMoroccanPhone(phone: string): string {
 
     // Return as is if no pattern matches
     return phone;
+}
+
+/** "don-de-sang" -> "Don de sang". Tags are stored as slugs. */
+export function formatTag(tag: string): string {
+    const text = tag.replace(/[-_]+/g, ' ').trim();
+    return text.charAt(0).toUpperCase() + text.slice(1);
 }

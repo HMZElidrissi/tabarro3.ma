@@ -18,6 +18,9 @@ import { getBloodGroupLabel } from '@/config/blood-group';
 import { BloodRequest } from '@/types/blood-request';
 import { BloodGroup, Role } from '@/types/enums';
 import { format } from 'date-fns';
+import { cn } from '@/lib/utils';
+import { EmptyRow } from '@/components/dashboard/empty-row';
+import { StatusDot, type StatusTone } from '@/components/custom/status-dot';
 import { Loader2, MoreHorizontal } from 'lucide-react';
 
 interface BloodRequestsTableProps {
@@ -41,26 +44,17 @@ export function BloodRequestsTable({
     isDeleting = false,
     isFulfilling = false,
 }: BloodRequestsTableProps) {
-    const getStatusBadgeVariant = (status: string) => {
-        switch (status.toLowerCase()) {
-            case 'cancelled':
-                return 'secondary';
-            case 'fulfilled':
-                return 'outline';
-            case 'active':
-                return 'destructive';
-            default:
-                return 'secondary';
-        }
-    };
+    const statusTone = (status: string): StatusTone =>
+        status.toLowerCase() === 'active' ? 'live' : 'closed';
 
     return (
-        <div className="relative">
-            {isLoading && (
-                <div className="absolute inset-0 bg-background/50 backdrop-blur-sm flex items-center justify-center z-50">
-                    <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                </div>
+        <div
+            className={cn(
+                'relative transition-opacity',
+                isLoading && 'pointer-events-none opacity-50',
             )}
+            aria-busy={isLoading}
+        >
             <Table>
                 <TableHeader>
                     <TableRow>
@@ -104,13 +98,12 @@ export function BloodRequestsTable({
                                 </div>
                             </TableCell>
                             <TableCell>
-                                <Badge
-                                    variant={getStatusBadgeVariant(
-                                        request.status,
-                                    )}
+                                <StatusDot
+                                    tone={statusTone(request.status)}
+                                    className="capitalize"
                                 >
-                                    {request.status}
-                                </Badge>
+                                    {request.status.toLowerCase()}
+                                </StatusDot>
                             </TableCell>
                             <TableCell>
                                 {format(
@@ -124,6 +117,7 @@ export function BloodRequestsTable({
                                         <Button
                                             variant="ghost"
                                             className="h-8 w-8 p-0"
+                                            aria-label="Row actions"
                                         >
                                             <MoreHorizontal className="h-4 w-4" />
                                         </Button>
@@ -182,6 +176,9 @@ export function BloodRequestsTable({
                             </TableCell>
                         </TableRow>
                     ))}
+                    {requests.length === 0 && (
+                        <EmptyRow colSpan={8} empty="No blood requests yet" />
+                    )}
                 </TableBody>
             </Table>
         </div>

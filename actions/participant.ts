@@ -5,7 +5,7 @@ import { validatedActionWithUser } from '@/auth/middleware';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { BloodGroup, Role } from '@/types/enums';
-import { hashPassword } from '@/auth/session';
+import { getUser, hashPassword } from '@/auth/session';
 import { isValidMoroccanPhone, normalizeMoroccanPhone } from '@/lib/utils';
 
 const ParticipantSchema = z.object({
@@ -53,6 +53,11 @@ export async function getParticipants({
     region,
     cityId,
 }: GetParticipantsParams) {
+    // Personal data: admins only, whatever the caller passes.
+    const caller = await getUser();
+    if (!caller || caller.role !== Role.ADMIN)
+        throw new Error('Not authorized');
+
     const where: any = {
         role: Role.PARTICIPANT,
         deletedAt: null, // Exclude soft-deleted users
@@ -104,6 +109,10 @@ export async function getParticipants({
 }
 
 export const getParticipant = async (id: string) => {
+    const caller = await getUser();
+    if (!caller || caller.role !== Role.ADMIN)
+        throw new Error('Not authorized');
+
     const participant = prisma.user.findUnique({
         where: { id },
         select: {
@@ -229,6 +238,50 @@ export const deleteParticipant = validatedActionWithUser(
             return {
                 error: 'Failed to delete participant',
             };
+        }
+    },
+);
+
+/**
+ * Admin override: mark a participant's email as verified without the email
+ * round trip, e.g. when a donor cannot receive the verification message.
+ */
+export const verifyParticipantEmail = validatedActionWithUser(
+    z.object({ id: z.string().uuid() }),
+    async (data, _, user) => {
+        if (user.role !== Role.ADMIN) {
+            return { error: 'Not authorized' };
+        }
+
+        const participant = await prisma.user.findFirst({
+            where: { id: data.id, role: Role.PARTICIPANT, deletedAt: null },
+            select: { emailVerifiedAt: true },
+        });
+
+        if (!participant) {
+            return { error: 'Participant not found' };
+        }
+        if (participant.emailVerifiedAt) {
+            return { error: 'This email is already verified' };
+        }
+
+        try {
+            await prisma.$transaction([
+                prisma.user.update({
+                    where: { id: data.id },
+                    data: { emailVerifiedAt: new Date() },
+                }),
+                // Links already sent are no longer needed.
+                prisma.emailVerification.updateMany({
+                    where: { userId: data.id, used: false },
+                    data: { used: true },
+                }),
+            ]);
+
+            revalidatePath('/dashboard/participants');
+            return { success: 'Email marked as verified' };
+        } catch {
+            return { error: 'Failed to verify email' };
         }
     },
 );

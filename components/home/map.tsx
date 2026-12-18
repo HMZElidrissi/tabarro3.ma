@@ -45,14 +45,14 @@ const BloodCentersMap = ({ dict }: { dict: any }) => {
                 maxZoom: 18,
             });
 
-            const tileLayerUrl =
-                theme === 'dark'
-                    ? 'https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png'
-                    : 'https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png';
-
-            L.tileLayer(tileLayerUrl, {
-                attribution: '©OpenStreetMap, ©CartoDB',
-                subdomains: 'abcd',
+            // OpenStreetMap's public tiles need no API key. (CARTO's free
+            // basemaps now return an "API key required" watermark instead.)
+            // The theme is applied with a CSS filter on `.map-tiles`.
+            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution:
+                    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                maxZoom: 19,
+                className: 'map-tiles',
             }).addTo(mapInstance);
 
             // Add GeoJSON layer for Morocco's boundaries

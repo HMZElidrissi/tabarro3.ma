@@ -41,6 +41,7 @@ export default async function ProfilePage() {
                 user={profile as unknown as User}
                 bloodRequests={bloodRequests as BloodRequest[]}
                 dict={dict}
+                locale={lang}
                 isRTL={isRTL}
             />
         </div>

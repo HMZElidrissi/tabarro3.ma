@@ -1,6 +1,6 @@
 'use client';
 
-import { startTransition, useActionState, useEffect, useState } from 'react';
+import { startTransition, useActionState, useEffect } from 'react';
 import {
     Card,
     CardContent,
@@ -9,42 +9,31 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { deleteBloodRequest, getBloodRequests } from '@/actions/request';
+import { deleteBloodRequest } from '@/actions/request';
 import { markAsFulfilled } from '@/actions/profile';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { BloodRequestsTable } from '@/components/requests/requests-table';
 import { ActionState } from '@/auth/middleware';
 import { BloodRequest } from '@/types/blood-request';
-import { Role, BloodGroup } from '@/types/enums';
+import { Role } from '@/types/enums';
 import { PaginationControls } from '@/components/custom/pagination-controls';
 
 interface BloodRequestsClientProps {
-    currentPage: number;
-    currentSearch: string;
-    currentStatus: string;
-    currentBloodGroup?: BloodGroup;
+    requests: BloodRequest[];
+    totalCount: number;
     userRole: Role;
-    currentRegion?: string;
-    currentCityId?: string;
 }
 
 const PAGE_SIZE = 10;
 
 export default function BloodRequestsClient({
-    currentPage,
-    currentSearch,
-    currentStatus,
-    currentBloodGroup,
+    requests,
+    totalCount,
     userRole,
-    currentRegion,
-    currentCityId,
 }: BloodRequestsClientProps) {
     const router = useRouter();
     const pathname = usePathname();
     const searchParams = useSearchParams();
-    const [requests, setRequests] = useState<BloodRequest[]>([]);
-    const [totalCount, setTotalCount] = useState(0);
-    const [isLoading, setIsLoading] = useState(true);
     const { toast } = useToast();
     const [deleteState, deleteAction, deletePending] = useActionState<
         ActionState,
@@ -79,23 +68,12 @@ export default function BloodRequestsClient({
     };
 
     useEffect(() => {
-        loadRequests();
-    }, [
-        currentPage,
-        currentSearch,
-        currentStatus,
-        currentBloodGroup,
-        currentRegion,
-        currentCityId,
-    ]);
-
-    useEffect(() => {
         if (deleteState.success) {
             toast({
                 title: 'Success',
                 description: deleteState.success,
             });
-            loadRequests();
+            router.refresh();
         } else if (deleteState.error) {
             toast({
                 title: 'Error',
@@ -111,7 +89,7 @@ export default function BloodRequestsClient({
                 title: 'Success',
                 description: fulfillState.success,
             });
-            loadRequests();
+            router.refresh();
         } else if (fulfillState.error) {
             toast({
                 title: 'Error',
@@ -120,33 +98,6 @@ export default function BloodRequestsClient({
             });
         }
     }, [fulfillState, toast]);
-
-    const loadRequests = async () => {
-        setIsLoading(true);
-        try {
-            const result = await getBloodRequests({
-                page: currentPage,
-                pageSize: PAGE_SIZE,
-                search: currentSearch,
-                status: currentStatus || undefined,
-                bloodGroup: currentBloodGroup,
-                region: currentRegion || undefined,
-                cityId: currentCityId || undefined,
-            });
-
-            if (result) {
-                setRequests(result.requests as BloodRequest[]);
-                setTotalCount(result.totalCount);
-            }
-        } catch (error) {
-            toast({
-                title: 'Error',
-                description: `Failed to load requests: ${error instanceof Error ? error.message : 'Unknown error'}`,
-                variant: 'destructive',
-            });
-        }
-        setIsLoading(false);
-    };
 
     const handleDelete = async (requestId: number) => {
         startTransition(async () => {
@@ -181,7 +132,6 @@ export default function BloodRequestsClient({
                     }}
                     onDeleteRequest={handleDelete}
                     onMarkAsFulfilled={handleMarkAsFulfilled}
-                    isLoading={isLoading}
                     isDeleting={deletePending}
                     isFulfilling={fulfillPending}
                 />

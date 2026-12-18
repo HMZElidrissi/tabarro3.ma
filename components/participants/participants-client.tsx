@@ -9,42 +9,74 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { deleteParticipant, getParticipants } from '@/actions/participant';
+import {
+    deleteParticipant,
+    verifyParticipantEmail,
+} from '@/actions/participant';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { ParticipantsTable } from '@/components/participants/participants-table';
 import { ActionState } from '@/auth/middleware';
 import { User } from '@/types/user';
-import { BloodGroup } from '@/types/enums';
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { PaginationControls } from '@/components/custom/pagination-controls';
 
 interface ParticipantsClientProps {
-    currentPage: number;
-    currentSearch: string;
-    currentBloodGroup: BloodGroup | null;
-    currentRegion?: string;
-    currentCityId?: string;
+    participants: User[];
+    totalCount: number;
 }
 
 const PAGE_SIZE = 10;
 
 export default function ParticipantsClient({
-    currentPage,
-    currentSearch,
-    currentBloodGroup,
-    currentRegion,
-    currentCityId,
+    participants,
+    totalCount,
 }: ParticipantsClientProps) {
     const router = useRouter();
     const pathname = usePathname();
     const searchParams = useSearchParams();
-    const [participants, setParticipants] = useState<User[]>([]);
-    const [totalCount, setTotalCount] = useState(0);
-    const [isLoading, setIsLoading] = useState(true);
     const { toast } = useToast();
     const [deleteState, deleteAction, deletePending] = useActionState<
         ActionState,
         FormData
     >(deleteParticipant, { error: '', success: '' });
+
+    const [deleteTarget, setDeleteTarget] = useState<User | null>(null);
+    const [verifyTarget, setVerifyTarget] = useState<User | null>(null);
+    const [verifyState, verifyAction, verifyPending] = useActionState<
+        ActionState,
+        FormData
+    >(verifyParticipantEmail, { error: '', success: '' });
+
+    useEffect(() => {
+        if (verifyState.success) {
+            toast({ title: 'Success', description: verifyState.success });
+            setVerifyTarget(null);
+            router.refresh();
+        } else if (verifyState.error) {
+            toast({
+                title: 'Error',
+                description: verifyState.error,
+                variant: 'destructive',
+            });
+            setVerifyTarget(null);
+        }
+    }, [verifyState, toast, router]);
+
+    const confirmVerify = () => {
+        if (!verifyTarget) return;
+        const formData = new FormData();
+        formData.append('id', verifyTarget.id);
+        startTransition(() => verifyAction(formData));
+    };
 
     const totalPages = Math.ceil(totalCount / PAGE_SIZE);
 
@@ -70,65 +102,29 @@ export default function ParticipantsClient({
         );
     };
 
-    // Load participants with filters
-    useEffect(() => {
-        loadParticipants();
-    }, [
-        currentPage,
-        currentSearch,
-        currentBloodGroup,
-        currentRegion,
-        currentCityId,
-    ]);
-
     useEffect(() => {
         if (deleteState.success) {
             toast({
                 title: 'Success',
                 description: deleteState.success,
             });
-            loadParticipants();
+            setDeleteTarget(null);
+            router.refresh();
         } else if (deleteState.error) {
             toast({
                 title: 'Error',
                 description: deleteState.error,
                 variant: 'destructive',
             });
+            setDeleteTarget(null);
         }
-    }, [deleteState, toast]);
+    }, [deleteState, toast, router]);
 
-    const loadParticipants = async () => {
-        setIsLoading(true);
-        try {
-            const result = await getParticipants({
-                page: currentPage,
-                pageSize: PAGE_SIZE,
-                search: currentSearch,
-                bloodGroup: currentBloodGroup || undefined,
-                region: currentRegion || undefined,
-                cityId: currentCityId || undefined,
-            });
-
-            if (result) {
-                setParticipants(result.participants as User[]);
-                setTotalCount(result.totalCount);
-            }
-        } catch (error) {
-            toast({
-                title: 'Error',
-                description: `Failed to load participants: ${error instanceof Error ? error.message : 'Unknown error'}`,
-                variant: 'destructive',
-            });
-        }
-        setIsLoading(false);
-    };
-
-    const handleDelete = async (participantId: string) => {
-        startTransition(async () => {
-            const formData = new FormData();
-            formData.append('id', participantId);
-            await deleteAction(formData);
-        });
+    const confirmDelete = () => {
+        if (!deleteTarget) return;
+        const formData = new FormData();
+        formData.append('id', deleteTarget.id);
+        startTransition(() => deleteAction(formData));
     };
 
     return (
@@ -147,8 +143,9 @@ export default function ParticipantsClient({
                             `/dashboard/participants/edit/${participantId}`,
                         );
                     }}
-                    onDeleteParticipant={handleDelete}
-                    isLoading={isLoading || deletePending}
+                    onVerifyEmail={setVerifyTarget}
+                    onDeleteParticipant={setDeleteTarget}
+                    isLoading={deletePending || verifyPending}
                 />
 
                 {totalPages > 1 && (
@@ -160,6 +157,73 @@ export default function ParticipantsClient({
                     </div>
                 )}
             </CardContent>
+
+            <AlertDialog
+                open={deleteTarget !== null}
+                onOpenChange={open => !open && setDeleteTarget(null)}
+            >
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>
+                            Delete this participant?
+                        </AlertDialogTitle>
+                        <AlertDialogDescription>
+                            {deleteTarget?.name || deleteTarget?.email}
+                            {deleteTarget?.name &&
+                                ` (${deleteTarget.email})`}{' '}
+                            will no longer be able to sign in, and their account
+                            will be removed from the platform.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel disabled={deletePending}>
+                            Cancel
+                        </AlertDialogCancel>
+                        <AlertDialogAction
+                            onClick={e => {
+                                e.preventDefault();
+                                confirmDelete();
+                            }}
+                            disabled={deletePending}
+                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        >
+                            {deletePending ? 'Deleting…' : 'Delete'}
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+
+            <AlertDialog
+                open={verifyTarget !== null}
+                onOpenChange={open => !open && setVerifyTarget(null)}
+            >
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>
+                            Mark this email as verified?
+                        </AlertDialogTitle>
+                        <AlertDialogDescription>
+                            {verifyTarget?.email} will be treated as confirmed
+                            without the participant clicking a link. Only do
+                            this if you know the address is theirs.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel disabled={verifyPending}>
+                            Cancel
+                        </AlertDialogCancel>
+                        <AlertDialogAction
+                            onClick={e => {
+                                e.preventDefault();
+                                confirmVerify();
+                            }}
+                            disabled={verifyPending}
+                        >
+                            {verifyPending ? 'Verifying…' : 'Mark as verified'}
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </Card>
     );
 }

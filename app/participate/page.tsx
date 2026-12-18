@@ -74,8 +74,8 @@ export default async function ParticipatePage({
                     <Image
                         src="/logo.svg"
                         alt="tabarro3"
-                        width={150}
-                        height={150}
+                        width={57}
+                        height={108}
                     />
                 </Link>
                 {/* <div className="text-center space-y-2">

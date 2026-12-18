@@ -2,6 +2,8 @@
 
 import { prisma } from '@/lib/prisma';
 import { Role } from '@/types/enums';
+import { getUser } from '@/auth/session';
+import { getLocation } from '@/config/locations';
 import {
     startOfMonth,
     endOfMonth,
@@ -12,7 +14,24 @@ import {
     format,
 } from 'date-fns';
 
-export async function getDashboardStats(userId: string, userRole: Role) {
+/**
+ * These are exported server actions, so callers can pass anything. Identity and
+ * role always come from the session; the userId/userRole arguments are kept for
+ * compatibility but ignored.
+ */
+async function requireStaff() {
+    const user = await getUser();
+    if (
+        !user ||
+        (user.role !== Role.ADMIN && user.role !== Role.ORGANIZATION)
+    ) {
+        throw new Error('Not authorized');
+    }
+    return { userId: user.id, userRole: user.role as Role };
+}
+
+export async function getDashboardStats(_userId?: string, _userRole?: Role) {
+    const { userId, userRole } = await requireStaff();
     const now = new Date();
     const startOfThisMonth = startOfMonth(now);
     const endOfThisMonth = endOfMonth(now);
@@ -28,6 +47,7 @@ export async function getDashboardStats(userId: string, userRole: Role) {
             totalCampaigns,
             totalBloodRequests,
             unknownBloodGroupCount,
+            thisMonthParticipants,
         ] = await Promise.all([
             prisma.user.count({
                 where: {
@@ -64,18 +84,17 @@ export async function getDashboardStats(userId: string, userRole: Role) {
                     deletedAt: null,
                 },
             }),
-        ]);
-
-        const thisMonthParticipants = await prisma.user.count({
-            where: {
-                role: Role.PARTICIPANT,
-                createdAt: {
-                    gte: startOfThisMonth,
-                    lte: endOfThisMonth,
+            prisma.user.count({
+                where: {
+                    role: Role.PARTICIPANT,
+                    createdAt: {
+                        gte: startOfThisMonth,
+                        lte: endOfThisMonth,
+                    },
+                    deletedAt: null,
                 },
-                deletedAt: null,
-            },
-        });
+            }),
+        ]);
 
         // Calculate percentage change
         const previousChange =
@@ -140,6 +159,8 @@ export async function getDashboardStats(userId: string, userRole: Role) {
 }
 
 export async function getRecentParticipants() {
+    const { userRole } = await requireStaff();
+    if (userRole !== Role.ADMIN) throw new Error('Not authorized');
     return prisma.user.findMany({
         where: {
             role: Role.PARTICIPANT,
@@ -159,98 +180,12 @@ export async function getRecentParticipants() {
     });
 }
 
-export async function getCampaignsOverview(userId: string, userRole: Role) {
-    const now = new Date();
-    const startOfCurrentYear = startOfYear(now);
-    const endOfCurrentYear = endOfYear(now);
-    const startOfPreviousYear = startOfYear(
-        new Date(now.getFullYear() - 1, 0, 1),
-    );
-    const endOfPreviousYear = endOfYear(
-        new Date(now.getFullYear() - 1, 11, 31),
-    );
-
-    // Get all months for the interval
-    const monthsThisYear = eachMonthOfInterval({
-        start: startOfCurrentYear,
-        end: endOfCurrentYear,
-    });
-
-    const monthsPreviousYear = eachMonthOfInterval({
-        start: startOfPreviousYear,
-        end: endOfPreviousYear,
-    });
-
-    // Base query conditions based on user role
-    const whereCondition =
-        userRole === Role.ORGANIZATION ? { organizationId: userId } : {};
-
-    // Get campaign counts for this year
-    const campaignsThisYear = await Promise.all(
-        monthsThisYear.map(async month => {
-            const startOfMonth = new Date(
-                month.getFullYear(),
-                month.getMonth(),
-                1,
-            );
-            const endOfMonth = new Date(
-                month.getFullYear(),
-                month.getMonth() + 1,
-                0,
-            );
-
-            const count = await prisma.campaign.count({
-                where: {
-                    ...whereCondition,
-                    startTime: {
-                        gte: startOfMonth,
-                        lte: endOfMonth,
-                    },
-                },
-            });
-            return count;
-        }),
-    );
-
-    // Get campaign counts for previous year
-    const campaignsPreviousYear = await Promise.all(
-        monthsPreviousYear.map(async (month: Date) => {
-            const startOfMonth = new Date(
-                month.getFullYear(),
-                month.getMonth(),
-                1,
-            );
-            const endOfMonth = new Date(
-                month.getFullYear(),
-                month.getMonth() + 1,
-                0,
-            );
-
-            const count = await prisma.campaign.count({
-                where: {
-                    ...whereCondition,
-                    startTime: {
-                        gte: startOfMonth,
-                        lte: endOfMonth,
-                    },
-                },
-            });
-            return count;
-        }),
-    );
-
-    return {
-        labels: monthsThisYear.map(month => format(month, 'MMM')),
-        thisYear: campaignsThisYear,
-        lastYear: campaignsPreviousYear,
-    };
-}
-
-export async function getParticipantsPerCity(userId: string, userRole: Role) {
-    // Base query conditions based on user role
-    const whereCondition =
-        userRole === Role.ORGANIZATION ? { organizationId: userId } : {};
-
+export async function getParticipantsPerCity(
+    _userId?: string,
+    _userRole?: Role,
+) {
+    const { userRole } = await requireStaff();
+    if (userRole !== Role.ADMIN) throw new Error('Not authorized');
     // Get participants grouped by city
     const participantsByCity = await prisma.user.groupBy({
         by: ['cityId'],
@@ -301,60 +236,51 @@ export async function getParticipantsPerCity(userId: string, userRole: Role) {
     };
 }
 
-export async function getParticipantsPerRegion(userId: string, userRole: Role) {
-    // Get participants with their city and region information
-    const participantsByRegion = await prisma.user.findMany({
+export async function getParticipantsPerRegion(
+    _userId?: string,
+    _userRole?: Role,
+) {
+    const { userRole } = await requireStaff();
+    if (userRole !== Role.ADMIN) throw new Error('Not authorized');
+
+    // One grouped query (≈100 rows) instead of loading every participant.
+    const byCity = await prisma.user.groupBy({
+        by: ['cityId'],
         where: {
             role: Role.PARTICIPANT,
             deletedAt: null,
-            cityId: {
-                not: null,
-            },
+            cityId: { not: null },
         },
-        select: {
-            id: true,
-            city: {
-                select: {
-                    region: {
-                        select: {
-                            id: true,
-                            name: true,
-                        },
-                    },
-                },
-            },
-        },
+        _count: { _all: true },
     });
 
-    // Group by region and count
     const regionCounts = new Map<string, number>();
-
-    participantsByRegion.forEach(participant => {
-        if (participant.city?.region) {
-            const regionName = participant.city.region.name;
+    for (const row of byCity) {
+        const region = getLocation(row.cityId!)?.regionName;
+        if (region) {
             regionCounts.set(
-                regionName,
-                (regionCounts.get(regionName) || 0) + 1,
+                region,
+                (regionCounts.get(region) || 0) + row._count._all,
             );
         }
-    });
+    }
 
-    // Convert to arrays sorted by count
-    const sortedRegions = Array.from(regionCounts.entries()).sort(
+    const sorted = Array.from(regionCounts.entries()).sort(
         (a, b) => b[1] - a[1],
     );
-
     return {
-        labels: sortedRegions.map(([name]) => name),
-        data: sortedRegions.map(([, count]) => count),
+        labels: sorted.map(([name]) => name),
+        data: sorted.map(([, count]) => count),
     };
 }
 
 export async function getLatestCampaignParticipants(
-    userId: string,
-    userRole: Role,
+    _userId?: string,
+    _userRole?: Role,
     limit: number = 10,
 ) {
+    const { userId, userRole } = await requireStaff();
+    limit = Math.min(Math.max(1, limit), 50);
     const participants = await prisma.campaignParticipant.findMany({
         where:
             userRole === Role.ORGANIZATION
@@ -405,72 +331,59 @@ export async function getLatestCampaignParticipants(
     return participants;
 }
 
-export async function getParticipantAnalytics(userId: string, userRole: Role) {
+export async function getParticipantAnalytics(
+    _userId?: string,
+    _userRole?: Role,
+) {
+    const { userId, userRole } = await requireStaff();
+
+    // Only the three columns the charts need; city names come from config.
     const participants = await prisma.campaignParticipant.findMany({
         where:
             userRole === Role.ORGANIZATION
                 ? {
-                      campaign: {
-                          organizationId: userId,
-                      },
+                      campaign: { organizationId: userId },
                       user: { deletedAt: null },
                   }
                 : { user: { deletedAt: null } },
-        include: {
-            user: {
-                select: {
-                    bloodGroup: true,
-                    city: {
-                        select: {
-                            name: true,
-                        },
-                    },
-                },
-            },
-            campaign: {
-                select: {
-                    createdAt: true,
-                },
-            },
+        select: {
+            createdAt: true,
+            user: { select: { bloodGroup: true, cityId: true } },
         },
     });
 
-    // Process blood group data
     const bloodGroupCounts = new Map<string, number>();
-    participants.forEach(p => {
-        const bg = p.user.bloodGroup;
-        if (bg) {
-            bloodGroupCounts.set(bg, (bloodGroupCounts.get(bg) || 0) + 1);
-        }
-    });
-
-    // Process city data (top 10)
     const cityCounts = new Map<string, number>();
-    participants.forEach(p => {
-        const cityName = p.user.city?.name || 'Unknown';
-        cityCounts.set(cityName, (cityCounts.get(cityName) || 0) + 1);
-    });
+    for (const p of participants) {
+        const bg = p.user.bloodGroup;
+        if (bg) bloodGroupCounts.set(bg, (bloodGroupCounts.get(bg) || 0) + 1);
+        const city =
+            (p.user.cityId && getLocation(p.user.cityId)?.cityName) ||
+            'Unknown';
+        cityCounts.set(city, (cityCounts.get(city) || 0) + 1);
+    }
 
-    // Process participation trend (last 7 days)
+    // Participation trend: last 7 days
     const now = new Date();
     const sevenDaysAgo = new Date(now);
     sevenDaysAgo.setDate(now.getDate() - 7);
-
     const trendData = new Map<string, number>();
     for (let i = 6; i >= 0; i--) {
         const date = new Date(now);
         date.setDate(now.getDate() - i);
-        const dateKey = format(date, 'MMM dd');
-        trendData.set(dateKey, 0);
+        trendData.set(format(date, 'MMM dd'), 0);
     }
-
-    participants.forEach(p => {
+    for (const p of participants) {
         const createdAt = new Date(p.createdAt);
         if (createdAt >= sevenDaysAgo) {
-            const dateKey = format(createdAt, 'MMM dd');
-            trendData.set(dateKey, (trendData.get(dateKey) || 0) + 1);
+            const key = format(createdAt, 'MMM dd');
+            trendData.set(key, (trendData.get(key) || 0) + 1);
         }
-    });
+    }
+
+    const topCities = Array.from(cityCounts.entries())
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 10);
 
     return {
         bloodGroups: {
@@ -478,18 +391,115 @@ export async function getParticipantAnalytics(userId: string, userRole: Role) {
             counts: Array.from(bloodGroupCounts.values()),
         },
         cities: {
-            labels: Array.from(cityCounts.entries())
-                .sort((a, b) => b[1] - a[1])
-                .slice(0, 10)
-                .map(([name]) => name),
-            counts: Array.from(cityCounts.entries())
-                .sort((a, b) => b[1] - a[1])
-                .slice(0, 10)
-                .map(([, count]) => count),
+            labels: topCities.map(([name]) => name),
+            counts: topCities.map(([, count]) => count),
         },
         participationTrend: {
             labels: Array.from(trendData.keys()),
             counts: Array.from(trendData.values()),
         },
     };
+}
+
+interface CampaignParticipantsParams {
+    page: number;
+    pageSize: number;
+    search?: string;
+    bloodGroup?: string;
+    region?: string;
+    cityId?: string;
+}
+
+/** Filtered, paginated campaign participants, all done in the database. */
+export async function getCampaignParticipants({
+    page,
+    pageSize,
+    search = '',
+    bloodGroup,
+    region,
+    cityId,
+}: CampaignParticipantsParams) {
+    const { userId, userRole } = await requireStaff();
+    pageSize = Math.min(Math.max(1, pageSize), 50);
+    page = Math.max(1, page);
+
+    const user: Record<string, unknown> = { deletedAt: null };
+    if (bloodGroup && bloodGroup !== 'all') user.bloodGroup = bloodGroup;
+    if (cityId) user.cityId = Number(cityId);
+    else if (region) user.city = { regionId: Number(region) };
+
+    const term = search.trim();
+    const where = {
+        user,
+        ...(userRole === Role.ORGANIZATION
+            ? { campaign: { organizationId: userId } }
+            : {}),
+        ...(term
+            ? {
+                  OR: [
+                      {
+                          user: {
+                              name: {
+                                  contains: term,
+                                  mode: 'insensitive' as const,
+                              },
+                          },
+                      },
+                      {
+                          user: {
+                              email: {
+                                  contains: term,
+                                  mode: 'insensitive' as const,
+                              },
+                          },
+                      },
+                      {
+                          campaign: {
+                              name: {
+                                  contains: term,
+                                  mode: 'insensitive' as const,
+                              },
+                          },
+                      },
+                  ],
+              }
+            : {}),
+    };
+
+    const [participants, totalCount] = await Promise.all([
+        prisma.campaignParticipant.findMany({
+            where: where as any,
+            skip: (page - 1) * pageSize,
+            take: pageSize,
+            orderBy: { createdAt: 'desc' },
+            select: {
+                id: true,
+                createdAt: true,
+                user: {
+                    select: {
+                        id: true,
+                        name: true,
+                        email: true,
+                        phone: true,
+                        bloodGroup: true,
+                        city: {
+                            select: { id: true, name: true, regionId: true },
+                        },
+                    },
+                },
+                campaign: {
+                    select: {
+                        id: true,
+                        name: true,
+                        location: true,
+                        startTime: true,
+                        organization: { select: { name: true } },
+                    },
+                },
+            },
+        }),
+        prisma.campaignParticipant.count({ where: where as any }),
+    ]);
+
+    return { participants, totalCount };
 }

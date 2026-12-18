@@ -31,8 +31,8 @@ export default async function Layout({ children }: LayoutProps) {
                                 <Image
                                     src="/logo.svg"
                                     alt="tabarro3"
-                                    width={150}
-                                    height={150}
+                                    width={57}
+                                    height={108}
                                     className="my-2"
                                 />
                             </Link>

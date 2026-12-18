@@ -20,19 +20,7 @@ interface RegionChartProps {
     };
 }
 
-// Define a color palette for regions
-const COLORS = [
-    'rgba(99, 102, 241, 0.8)', // Indigo
-    'rgba(234, 179, 8, 0.8)', // Yellow
-    'rgba(239, 68, 68, 0.8)', // Red
-    'rgba(34, 197, 94, 0.8)', // Green
-    'rgba(168, 85, 247, 0.8)', // Purple
-    'rgba(59, 130, 246, 0.8)', // Blue
-    'rgba(245, 101, 101, 0.8)', // Pink
-    'rgba(16, 185, 129, 0.8)', // Emerald
-    'rgba(249, 115, 22, 0.8)', // Orange
-    'rgba(139, 92, 246, 0.8)', // Violet
-];
+import { CHART_RAMP, CHART_TICK } from '@/lib/chart-colors';
 
 export function RegionChart({ data }: RegionChartProps) {
     const chartData: ChartData<'pie'> = {
@@ -40,11 +28,9 @@ export function RegionChart({ data }: RegionChartProps) {
         datasets: [
             {
                 data: data.data,
-                backgroundColor: COLORS.slice(0, data.labels.length),
-                borderColor: COLORS.slice(0, data.labels.length).map(color =>
-                    color.replace('0.8', '1'),
-                ),
-                borderWidth: 2,
+                backgroundColor: CHART_RAMP.slice(0, data.labels.length),
+                borderWidth: 0,
+                spacing: 2,
             },
         ],
     };
@@ -62,7 +48,7 @@ export function RegionChart({ data }: RegionChartProps) {
                     font: {
                         size: 12,
                     },
-                    color: '#64748b',
+                    color: CHART_TICK,
                 },
             },
             tooltip: {

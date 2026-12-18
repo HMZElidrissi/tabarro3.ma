@@ -86,6 +86,8 @@ model User {
   bloodRequests         BloodRequest[]
   unsubscribeFeedback   UnsubscribeFeedback[]
 
+  @@index([role, deletedAt, createdAt])
+  @@index([cityId])
   @@map("users")
 }
 
@@ -155,6 +157,9 @@ model Campaign {
   participants CampaignParticipant[]
   digestCampaigns CampaignDigestCampaign[]
 
+  @@index([organizationId, startTime])
+  @@index([cityId])
+  @@index([startTime])
   @@map("campaigns")
 }
 
@@ -169,6 +174,8 @@ model CampaignParticipant {
   user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([campaignId, userId])
+  @@index([userId])
+  @@index([createdAt])
   @@map("campaign_participants")
 }
 
@@ -188,6 +195,9 @@ model BloodRequest {
   user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
   contactReveals ContactReveal[]
 
+  @@index([status, createdAt])
+  @@index([userId])
+  @@index([cityId])
   @@map("blood_requests")
 }
 
@@ -281,4 +291,17 @@ model UnsubscribeFeedback {
   createdAt DateTime         @default(now()) @map("created_at")
 
   @@map("unsubscribe_feedback")
+}
+
+// Generic, database-backed rate limiting. Works across serverless instances.
+// keyHash is an HMAC, never a raw IP or email.
+model RateLimitHit {
+  id        String   @id @default(uuid())
+  bucket    String   @db.VarChar(64)
+  keyHash   String   @map("key_hash") @db.VarChar(64)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([bucket, keyHash, createdAt])
+  @@index([createdAt])
+  @@map("rate_limit_hits")
 }

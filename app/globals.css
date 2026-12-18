@@ -212,3 +212,13 @@
         display: inline-block;
     }
 }
+
+/* Basemap tiles: quieten the colours so the red markers stand out, and
+   turn the light OpenStreetMap style into a dark one in dark mode. */
+.map-tiles {
+    filter: saturate(0.5) contrast(0.95) brightness(1.03);
+}
+.dark .map-tiles {
+    filter: invert(1) hue-rotate(180deg) saturate(0.35) brightness(0.85)
+        contrast(0.9);
+}

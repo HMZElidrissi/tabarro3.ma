@@ -1,11 +1,11 @@
 import { getDictionary, getLocale } from '@/i18n/get-dictionary';
 import { getBlogPosts } from '@/lib/blog';
 import { Metadata } from 'next';
-import { Calendar, ChevronRight, User } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { ProgressLink as Link } from '@/components/custom/progress-link';
 import Image from 'next/image';
-import { cn, formatDate } from '@/lib/utils';
-import { Badge } from '@/components/ui/badge';
+import { formatDate } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
 import BlogPostGrid from '@/components/blog/blog-post-grid';
 import { PageHeader } from '@/components/custom/page-header';
 
@@ -65,11 +65,11 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function BlogPage() {
     const dict = await getDictionary();
     const locale = await getLocale();
-    const isRTL = locale === 'ar';
     const posts = await getBlogPosts(locale);
 
     const featuredPost = posts[0];
     const regularPosts = posts.slice(1);
+    const readMore = dict.blog?.readMore || 'Read more';
 
     return (
         <div className="bg-background">
@@ -79,79 +79,50 @@ export default async function BlogPage() {
                     description={dict.blog?.description}
                 />
 
-                {/* Featured Post */}
                 {featuredPost && (
-                    <div className="mb-16">
-                        <div className="bg-card rounded-xl shadow-lg overflow-hidden transform transition-all hover:shadow-xl border">
-                            <div className="md:flex">
-                                <div className="md:w-1/2 relative h-64 md:h-auto">
-                                    <Image
-                                        src={featuredPost.coverImage}
-                                        alt={featuredPost.title}
-                                        fill
-                                        className="object-cover"
-                                    />
-                                    <div className="absolute top-4 left-4">
-                                        <Badge
-                                            variant="secondary"
-                                            className="bg-brand-600 text-white hover:bg-brand-700 dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/90 px-3 py-1 text-sm"
-                                        >
-                                            {dict.blog?.featured || 'Featured'}
-                                        </Badge>
-                                    </div>
-                                </div>
-                                <div className="md:w-1/2 p-8 md:p-12 flex flex-col justify-between">
-                                    <div>
-                                        <div className="flex items-center text-muted-foreground mb-4">
-                                            <Calendar
-                                                className={cn(
-                                                    'h-5 w-5 pb-1',
-                                                    isRTL ? 'ml-2' : 'mr-2',
-                                                )}
-                                            />
-                                            <span className="text-sm">
-                                                {formatDate(
-                                                    featuredPost.publishDate,
-                                                    locale,
-                                                )}
-                                            </span>
-                                            <span className="mx-2 text-lg font-semibold">
-                                                •
-                                            </span>
-                                            <User
-                                                className={cn(
-                                                    'h-5 w-5 pb-1',
-                                                    isRTL ? 'ml-2' : 'mr-2',
-                                                )}
-                                            />
-                                            <span className="text-sm">
-                                                {featuredPost.author}
-                                            </span>
-                                        </div>
-                                        <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
-                                            <Link
-                                                href={`/blog/${featuredPost.slug}`}
-                                            >
-                                                {featuredPost.title}
-                                            </Link>
-                                        </h2>
-                                        <p className="text-muted-foreground mb-6 line-clamp-3">
-                                            {featuredPost.excerpt}
-                                        </p>
-                                    </div>
-                                    <Link
-                                        href={`/blog/${featuredPost.slug}`}
-                                        className="inline-flex items-center text-brand-600 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300 font-medium"
-                                    >
-                                        {dict.blog?.readMore || 'Read more'}
-                                        <ChevronRight
-                                            className={`h-4 w-4 ${isRTL ? 'mr-1 rotate-180' : 'ml-1'}`}
-                                        />
-                                    </Link>
-                                </div>
-                            </div>
+                    <section className="mb-16 grid items-center gap-8 md:grid-cols-2 md:gap-12">
+                        <div className="relative aspect-[4/3] overflow-hidden rounded-xl border bg-muted">
+                            <Image
+                                src={featuredPost.coverImage}
+                                alt=""
+                                fill
+                                priority
+                                sizes="(min-width: 768px) 50vw, 100vw"
+                                className="object-cover"
+                            />
                         </div>
-                    </div>
+
+                        <div>
+                            <p className="mb-3 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+                                <span className="font-medium text-brand-600 dark:text-brand-400">
+                                    {dict.blog?.featured || 'Featured'}
+                                </span>
+                                <time dateTime={featuredPost.publishDate}>
+                                    {formatDate(
+                                        featuredPost.publishDate,
+                                        locale,
+                                    )}
+                                </time>
+                                <span>{featuredPost.author}</span>
+                            </p>
+                            <h2 className="mb-4 font-display text-3xl font-semibold leading-tight text-foreground md:text-4xl">
+                                <Link href={`/blog/${featuredPost.slug}`}>
+                                    {featuredPost.title}
+                                </Link>
+                            </h2>
+                            {featuredPost.excerpt && (
+                                <p className="mb-6 text-base leading-relaxed text-muted-foreground line-clamp-4">
+                                    {featuredPost.excerpt}
+                                </p>
+                            )}
+                            <Button asChild>
+                                <Link href={`/blog/${featuredPost.slug}`}>
+                                    {readMore}
+                                    <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+                                </Link>
+                            </Button>
+                        </div>
+                    </section>
                 )}
 
                 <BlogPostGrid

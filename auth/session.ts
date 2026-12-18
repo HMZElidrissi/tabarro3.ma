@@ -1,6 +1,7 @@
 import { compareSync, genSaltSync, hashSync } from 'bcryptjs';
 import { jwtVerify, SignJWT } from 'jose';
 import { cookies } from 'next/headers';
+import { cache } from 'react';
 import type { User } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 
@@ -59,7 +60,8 @@ export async function getSession() {
     return payload;
 }
 
-export async function getUser(): Promise<User | null> {
+// cache(): layout, page and actions in one request share a single lookup.
+export const getUser = cache(async (): Promise<User | null> => {
     const session = await getSession();
     if (!session) return null;
 
@@ -85,7 +87,7 @@ export async function getUser(): Promise<User | null> {
         console.error('Error fetching user:', error);
         return null;
     }
-}
+});
 
 export async function setSession(user: User) {
     const expiresInOneDay = new Date(Date.now() + 24 * 60 * 60 * 1000);

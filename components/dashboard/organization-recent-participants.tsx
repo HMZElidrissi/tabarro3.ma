@@ -16,18 +16,6 @@ import { Button } from '@/components/ui/button';
 import { ArrowRight, Droplets } from 'lucide-react';
 import { BloodGroup } from '@/types/enums';
 
-const bloodGroupColors: Record<BloodGroup, string> = {
-    A_POSITIVE: 'text-red-500',
-    A_NEGATIVE: 'text-red-700',
-    B_POSITIVE: 'text-blue-500',
-    B_NEGATIVE: 'text-blue-700',
-    O_POSITIVE: 'text-green-500',
-    O_NEGATIVE: 'text-green-700',
-    AB_POSITIVE: 'text-purple-500',
-    AB_NEGATIVE: 'text-purple-700',
-    UNKNOWN: 'text-gray-500',
-};
-
 const getInitials = (name: string | null) => {
     if (!name) return '??';
     return name
@@ -121,10 +109,8 @@ export function OrganizationRecentParticipants({
                             </div>
                             <div className="ml-auto flex items-center">
                                 {participant.user.bloodGroup && (
-                                    <div
-                                        className={`flex items-center font-medium ${bloodGroupColors[participant.user.bloodGroup]}`}
-                                    >
-                                        <Droplets className="h-4 w-4 mr-1" />
+                                    <div className="flex items-center font-medium text-muted-foreground">
+                                        <Droplets className="me-1 h-4 w-4" />
                                         <span className="latin">
                                             {getBloodGroupLabel(
                                                 participant.user.bloodGroup,

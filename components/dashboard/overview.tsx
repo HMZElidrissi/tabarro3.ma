@@ -13,6 +13,8 @@ import {
     ChartOptions,
 } from 'chart.js';
 
+import { CHART_ACCENT, CHART_GRID, CHART_TICK } from '@/lib/chart-colors';
+
 // Register ChartJS components
 ChartJS.register(
     CategoryScale,
@@ -37,9 +39,8 @@ export function Overview({ data }: OverviewProps) {
             {
                 label: 'Participants',
                 data: data.data,
-                backgroundColor: 'rgba(99, 102, 241, 0.8)',
-                borderColor: 'rgb(99, 102, 241)',
-                borderWidth: 1,
+                backgroundColor: CHART_ACCENT,
+                borderWidth: 0,
                 borderRadius: 4,
                 borderSkipped: false,
             },
@@ -70,7 +71,7 @@ export function Overview({ data }: OverviewProps) {
                     display: false,
                 },
                 ticks: {
-                    color: '#94a3b8',
+                    color: CHART_TICK,
                     font: {
                         size: 12,
                     },
@@ -83,10 +84,10 @@ export function Overview({ data }: OverviewProps) {
                     display: false,
                 },
                 grid: {
-                    color: '#e2e8f0',
+                    color: CHART_GRID,
                 },
                 ticks: {
-                    color: '#94a3b8',
+                    color: CHART_TICK,
                     font: {
                         size: 12,
                     },

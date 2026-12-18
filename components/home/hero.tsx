@@ -70,10 +70,10 @@ export default function HeroComponent({ dict, isRTL }: HeroComponentProps) {
                             <Image
                                 src="/logo-white.svg"
                                 alt="tabarro3"
-                                width={140}
+                                width={74}
                                 height={140}
                                 priority
-                                className="h-24 w-24 md:h-28 md:w-28"
+                                className="h-16 w-auto md:h-20"
                             />
                             <span
                                 aria-hidden="true"

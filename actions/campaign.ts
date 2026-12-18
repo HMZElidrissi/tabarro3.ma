@@ -8,10 +8,15 @@ import {
 } from '@/auth/middleware';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { Role } from '@/types/enums';
+import { BloodGroup, Role } from '@/types/enums';
+import { headers } from 'next/headers';
+import { randomBytes } from 'crypto';
+import { consume, HOUR, DAY } from '@/lib/db-rate-limit';
+import { getTrustedClientIp } from '@/lib/privacy';
+import { isValidMoroccanPhone, normalizeMoroccanPhone } from '@/lib/utils';
 import { addCampaignToDigest } from '@/jobs/digest-helpers';
 import { REGIONS_AND_CITIES } from '@/config/locations';
-import { hashPassword } from '@/auth/session';
+import { getUser, hashPassword } from '@/auth/session';
 
 function getRegionFromCityId(cityId: number): string | null {
     for (const region of REGIONS_AND_CITIES) {
@@ -52,6 +57,16 @@ export async function getCampaigns({
     region,
     cityId,
 }: GetCampaignsParams) {
+    // Staff only; an organization can never read another organization's campaigns.
+    const caller = await getUser();
+    if (
+        !caller ||
+        (caller.role !== Role.ADMIN && caller.role !== Role.ORGANIZATION)
+    ) {
+        throw new Error('Not authorized');
+    }
+    if (caller.role === Role.ORGANIZATION) organizationId = caller.id;
+
     const now = new Date();
 
     const where: any = {
@@ -373,76 +388,107 @@ export const deleteCampaign = validatedActionWithUser(
 );
 
 const quickParticipateSchema = z.object({
-    campaignId: z.coerce.number(),
-    name: z.string().min(1),
-    email: z.string().email(),
-    phone: z.string(),
-    bloodGroup: z.string(),
-    cityId: z.coerce.number(),
+    campaignId: z.coerce.number().int().positive(),
+    name: z.string().trim().min(1).max(100),
+    email: z.string().trim().toLowerCase().email().max(255),
+    phone: z.string().trim().refine(isValidMoroccanPhone, {
+        message: 'Invalid Moroccan phone number',
+    }),
+    bloodGroup: z.nativeEnum(BloodGroup),
+    cityId: z.coerce.number().int().positive(),
+    // Honeypot: real people never fill this in.
+    website: z.string().optional(),
 });
 
 export const quickParticipate = validatedAction(
     quickParticipateSchema,
     async (data, _): Promise<ActionState> => {
-        const { campaignId, name, email, phone, bloodGroup, cityId } = data;
+        const { campaignId, name, email, phone, bloodGroup, cityId, website } =
+            data;
+
+        // Bots get the same answer as a throttled client.
+        if (website) return { error: 'Too many requests. Try again later.' };
+
+        // This action creates accounts for anonymous visitors, so it is throttled
+        // per IP, per email and globally.
+        const ip = getTrustedClientIp(await headers());
+        const allowed = await consume([
+            {
+                bucket: 'quick-participate:ip-hour',
+                key: ip,
+                limit: 5,
+                windowMs: HOUR,
+            },
+            {
+                bucket: 'quick-participate:ip-day',
+                key: ip,
+                limit: 15,
+                windowMs: DAY,
+            },
+            {
+                bucket: 'quick-participate:email',
+                key: email,
+                limit: 5,
+                windowMs: DAY,
+            },
+            { bucket: 'quick-participate:global', limit: 500, windowMs: DAY },
+        ]);
+        if (!allowed) {
+            return { error: 'Too many requests. Try again later.' };
+        }
 
         try {
-            // Check if user already exists with this email
-            let user = await prisma.user.findUnique({
-                where: { email },
+            const campaign = await prisma.campaign.findUnique({
+                where: { id: campaignId },
+                select: { endTime: true },
             });
+            if (!campaign) return { error: 'Campaign not found' };
+            if (campaign.endTime < new Date()) {
+                return { error: 'This campaign has ended' };
+            }
+
+            let user = await prisma.user.findUnique({ where: { email } });
 
             if (!user) {
-                // Create user with email as password
-                const passwordHash = hashPassword(email);
+                // The password is random and never shown: nobody can sign in to
+                // this account until its owner sets one with "forgot password".
+                // (It used to be the email address itself, which anyone could guess.)
                 user = await prisma.user.create({
                     data: {
                         email,
                         name,
-                        passwordHash: await hashPassword(email),
-                        phone,
-                        bloodGroup: bloodGroup as any,
+                        passwordHash: await hashPassword(
+                            randomBytes(32).toString('hex'),
+                        ),
+                        phone: normalizeMoroccanPhone(phone),
+                        bloodGroup,
                         cityId,
                         role: 'PARTICIPANT',
                     },
                 });
             }
 
-            // Check if user is already participating
             const existingParticipation =
                 await prisma.campaignParticipant.findUnique({
                     where: {
-                        campaignId_userId: {
-                            campaignId,
-                            userId: user.id,
-                        },
+                        campaignId_userId: { campaignId, userId: user.id },
                     },
                 });
-
             if (existingParticipation) {
                 return {
                     error: 'You are already participating in this campaign',
                 };
             }
 
-            // Add user to campaign
             await prisma.campaignParticipant.create({
-                data: {
-                    campaignId,
-                    userId: user.id,
-                },
+                data: { campaignId, userId: user.id },
             });
 
             revalidatePath('/campaigns');
             return { success: 'Successfully participated in campaign!' };
         } catch (error) {
             console.error('Error in quick participate:', error);
-            return {
-                error:
-                    error instanceof Error
-                        ? error.message
-                        : 'Failed to participate in campaign',
-            };
+            return { error: 'Failed to participate in campaign' };
         }
     },
 );
