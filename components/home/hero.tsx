@@ -66,13 +66,27 @@ export default function HeroComponent({ dict, isRTL }: HeroComponentProps) {
                 <div className="grid lg:grid-cols-2 gap-10 lg:gap-12 items-center">
                     {/* Left Content Section */}
                     <div className="space-y-6 text-white dark:text-foreground">
-                        <div className="inline-block py-4">
+                        <div className="flex items-center gap-5 py-4">
                             <Image
-                                src="/hero.svg"
+                                src="/logo-white.svg"
                                 alt="tabarro3"
-                                width={300}
-                                height={300}
-                                className="filter drop-shadow-lg hover:drop-shadow-2xl transition-all duration-300 hover:scale-[1.02]"
+                                width={140}
+                                height={140}
+                                priority
+                                className="h-24 w-24 md:h-28 md:w-28 drop-shadow-lg"
+                            />
+                            <span
+                                aria-hidden="true"
+                                className="h-14 w-px bg-white/40"
+                            />
+                            {/* Original colors, no backdrop. */}
+                            <Image
+                                src="/rotary-agadir-doyen.png"
+                                alt="Rotary Club Agadir Doyen"
+                                width={198}
+                                height={62}
+                                priority
+                                className="h-12 w-auto md:h-14 brightness-0 invert drop-shadow-lg"
                             />
                         </div>
 
