@@ -422,7 +422,32 @@
         "markFulfilledError": "Failed to mark blood request as fulfilled.",
         "notFound": "Blood request not found.",
         "notAuthorized": "Not authorized to perform this action.",
-        "alreadyFulfilled": "Blood request is already fulfilled."
+        "alreadyFulfilled": "Blood request is already fulfilled.",
+        "reveal": {
+            "button": "Show contact",
+            "title": "Get the contact",
+            "description": "To protect the people involved, contacts are never shown publicly. Enter your email and we will send it to you.",
+            "emailLabel": "Your email",
+            "emailPlaceholder": "you@example.com",
+            "send": "Send me the contact",
+            "sending": "Sending...",
+            "sentTitle": "Contact sent",
+            "sentDescription": "Check your inbox (and spam). The message contains the phone number to call.",
+            "signedInHint": "Signed in: the contact is shown directly.",
+            "contactName": "Contact",
+            "call": "Call",
+            "close": "Close",
+            "fulfilledNote": "The response was made.",
+            "cancelledNote": "This request was closed.",
+            "errors": {
+                "invalid": "Invalid email address.",
+                "unavailable": "This contact is no longer available.",
+                "closed": "This request is closed.",
+                "rate_limited": "Too many requests. Please try again later.",
+                "already_sent": "The contact was already sent to you for this request.",
+                "failed": "Sending failed. Please try again."
+            }
+        }
     },
     "how_it_works_title": "How It Works",
     "how_it_works_description": "tabarro3 is a platform that connects blood donors with those in need. Here's how it works:",
@@ -729,6 +754,19 @@
         },
         "common": {
             "copyright": "© {year} tabarro3. All rights reserved."
+        },
+        "contactReveal": {
+            "subject": "Contact for the blood request",
+            "preview": "The contact you asked for",
+            "title": "Here is the contact you requested",
+            "intro": "Thank you for your solidarity. Here is how to reach the person looking for a donor.",
+            "bloodGroup": "Blood group:",
+            "city": "City:",
+            "location": "Location:",
+            "name": "Name:",
+            "phone": "Phone:",
+            "privacyNote": "This is personal information: please do not republish it. If you did not make this request, ignore this message.",
+            "footer": "© {year} tabarro3. All rights reserved."
         }
     }
 }

@@ -405,7 +405,32 @@
         "markFulfilledError": "Échec du marquage de la demande comme accomplie.",
         "notFound": "Demande de sang introuvable.",
         "notAuthorized": "Non autorisé à effectuer cette action.",
-        "alreadyFulfilled": "La demande de sang est déjà accomplie."
+        "alreadyFulfilled": "La demande de sang est déjà accomplie.",
+        "reveal": {
+            "button": "Voir le contact",
+            "title": "Obtenir le contact",
+            "description": "Pour protéger les personnes concernées, le contact n'est jamais affiché publiquement. Saisissez votre e-mail : nous vous l'envoyons.",
+            "emailLabel": "Votre e-mail",
+            "emailPlaceholder": "vous@exemple.com",
+            "send": "Envoyer le contact",
+            "sending": "Envoi...",
+            "sentTitle": "Contact envoyé",
+            "sentDescription": "Consultez votre boîte de réception (et les spams). Le message contient le téléphone de la personne à joindre.",
+            "signedInHint": "Connecté : le contact s’affiche directement.",
+            "contactName": "Contact",
+            "call": "Appeler",
+            "close": "Fermer",
+            "fulfilledNote": "La demande a été satisfaite.",
+            "cancelledNote": "La demande a été clôturée.",
+            "errors": {
+                "invalid": "Adresse e-mail invalide.",
+                "unavailable": "Ce contact n'est plus disponible.",
+                "closed": "Cette demande est close.",
+                "rate_limited": "Trop de demandes. Réessayez plus tard.",
+                "already_sent": "Le contact vous a déjà été envoyé pour cette demande.",
+                "failed": "L'envoi a échoué. Réessayez."
+            }
+        }
     },
     "how_it_works_title": "Comment ça marche",
     "how_it_works_description": "tabarro3 est une plateforme qui met en relation les donneurs de sang et les personnes ayant besoin de sang dans leur région. Voici comment ça marche :",
@@ -712,6 +737,19 @@
         },
         "common": {
             "copyright": "© {year} tabarro3. Tous droits réservés."
+        },
+        "contactReveal": {
+            "subject": "Contact pour la demande de sang",
+            "preview": "Le contact que vous avez demandé",
+            "title": "Voici le contact demandé",
+            "intro": "Merci de votre solidarité. Voici les informations pour joindre la personne qui cherche un donneur.",
+            "bloodGroup": "Groupe sanguin :",
+            "city": "Ville :",
+            "location": "Lieu :",
+            "name": "Nom :",
+            "phone": "Téléphone :",
+            "privacyNote": "Ces informations sont personnelles : merci de ne pas les republier. Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.",
+            "footer": "© {year} tabarro3. Tous droits réservés."
         }
     }
 }

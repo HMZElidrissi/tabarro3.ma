@@ -1,6 +1,7 @@
 'use server';
 
 import { prisma } from '@/lib/prisma';
+import { getUser } from '@/auth/session';
 import { validatedActionWithUser } from '@/auth/middleware';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
@@ -43,6 +44,12 @@ export async function getBloodRequests({
     region,
     cityId,
 }: GetRequestsParams) {
+    // Exported server actions are callable by anyone: this returns requester
+    // emails, so it is staff-only.
+    const caller = await getUser();
+    if (!caller || caller.role !== Role.ADMIN) {
+        throw new Error('Not authorized');
+    }
     const where: any = {
         AND: [
             search
@@ -106,6 +113,10 @@ export async function getBloodRequests({
 }
 
 export const getBloodRequest = async (id: number) => {
+    const caller = await getUser();
+    if (!caller || caller.role !== Role.ADMIN) {
+        throw new Error('Not authorized');
+    }
     const request = await prisma.bloodRequest.findUnique({
         where: { id },
         include: {

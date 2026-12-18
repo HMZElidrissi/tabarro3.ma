@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import BloodRequestsList from '@/components/blood-requests/blood-requests-list';
 import { CardsLoading } from '@/components/loading/cards-loading';
 import { getBloodRequests } from '@/actions/home';
-import { BloodRequest } from '@/types/blood-request';
+import { getSession } from '@/auth/session';
 import { getDictionary, getLocale } from '@/i18n/get-dictionary';
 import { Metadata } from 'next';
 
@@ -64,12 +64,14 @@ export default async function BloodRequestsPage({
     const requestsData = await getBloodRequests(page, 9);
     const dict = await getDictionary();
     const lang = await getLocale();
+    const signedIn = !!(await getSession());
 
     return (
         <main>
             <Suspense fallback={<CardsLoading />}>
                 <BloodRequestsList
-                    requests={requestsData.requests as BloodRequest[]}
+                    requests={requestsData.requests}
+                    signedIn={signedIn}
                     dict={dict}
                     lang={lang}
                     totalPages={requestsData.totalPages}

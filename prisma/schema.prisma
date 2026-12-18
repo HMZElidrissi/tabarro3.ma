@@ -186,8 +186,28 @@ model BloodRequest {
   updatedAt   DateTime   @updatedAt @map("updated_at")
 
   user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contactReveals ContactReveal[]
 
   @@map("blood_requests")
+}
+
+// Audit + rate-limit trail for every time a requester's contact is released.
+// Identifiers are HMAC hashes, never raw IPs or emails.
+model ContactReveal {
+  id         String       @id @default(uuid())
+  requestId  Int          @map("request_id")
+  request    BloodRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  ipHash     String       @map("ip_hash") @db.VarChar(64)
+  emailHash  String?      @map("email_hash") @db.VarChar(64)
+  userId     String?      @map("user_id")
+  channel    String       @db.VarChar(10) // "inline" | "email"
+  createdAt  DateTime     @default(now()) @map("created_at")
+
+  @@index([ipHash, createdAt])
+  @@index([emailHash, createdAt])
+  @@index([userId, createdAt])
+  @@index([createdAt])
+  @@map("contact_reveals")
 }
 
 enum JobStatus {

@@ -1,6 +1,7 @@
 'use server';
 
 import { prisma } from '@/lib/prisma';
+import { getUser } from '@/auth/session';
 import { validatedActionWithUser } from '@/auth/middleware';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
@@ -128,6 +129,10 @@ const BloodRequestSchema = z.object({
 });
 
 export const getBloodRequests = async (userId: string) => {
+    const caller = await getUser();
+    if (!caller || (caller.id !== userId && caller.role !== 'ADMIN')) {
+        throw new Error('Not authorized');
+    }
     return prisma.bloodRequest.findMany({
         where: {
             userId,
@@ -146,7 +151,9 @@ export const getBloodRequests = async (userId: string) => {
 };
 
 export const getBloodRequest = async (id: number) => {
-    return prisma.bloodRequest.findUnique({
+    const caller = await getUser();
+    if (!caller) throw new Error('Not authorized');
+    const request = await prisma.bloodRequest.findUnique({
         where: { id },
         include: {
             city: {
@@ -174,6 +181,11 @@ export const getBloodRequest = async (id: number) => {
             },
         },
     });
+    if (!request) return null;
+    if (request.userId !== caller.id && caller.role !== 'ADMIN') {
+        throw new Error('Not authorized');
+    }
+    return request;
 };
 
 export const createBloodRequest = validatedActionWithUser(

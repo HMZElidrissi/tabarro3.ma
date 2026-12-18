@@ -1,14 +1,15 @@
 'use client';
 
 import { BloodRequestCard } from '@/components/blood-requests/blood-request-card';
-import { BloodRequest } from '@/types/blood-request';
+import { PublicBloodRequest } from '@/types/blood-request';
 import { PaginationControls } from '@/components/custom/pagination-controls';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { PageHeader } from '@/components/custom/page-header';
 
 interface BloodRequestsListProps {
-    requests: BloodRequest[];
+    requests: PublicBloodRequest[];
+    signedIn: boolean;
     dict: any;
     lang: string;
     totalPages: number;
@@ -18,6 +19,7 @@ interface BloodRequestsListProps {
 
 export default function BloodRequestsList({
     requests,
+    signedIn,
     dict,
     lang,
     totalPages,
@@ -55,6 +57,7 @@ export default function BloodRequestsList({
                         <BloodRequestCard
                             key={request.id}
                             request={request}
+                            signedIn={signedIn}
                             dict={dict}
                             isRTL={isRTL}
                             lang={lang}

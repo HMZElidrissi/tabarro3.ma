@@ -16,3 +16,19 @@ export interface BloodRequest {
     updatedAt: Date;
     user: User | null;
 }
+
+/**
+ * What the anonymous public page is allowed to know about a request.
+ * No requester identity, no phone, no email. `canReveal` says whether a
+ * contact exists and the request is still active.
+ */
+export interface PublicBloodRequest {
+    id: number;
+    description: string | null;
+    bloodGroup: BloodGroup;
+    cityId: number;
+    location: string;
+    status: string;
+    createdAt: Date;
+    canReveal: boolean;
+}

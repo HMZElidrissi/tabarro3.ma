@@ -2,46 +2,64 @@
 
 import { prisma } from '@/lib/prisma';
 import { revalidatePath } from 'next/cache';
+import { maskContactsInText } from '@/lib/privacy';
+import { BloodGroup } from '@/types/enums';
+import type { PublicBloodRequest } from '@/types/blood-request';
 
 export async function getBloodRequests(page: number = 1, limit: number = 9) {
     try {
-        const skip = (page - 1) * limit;
+        const safePage = Math.max(1, Math.floor(page) || 1);
+        const safeLimit = Math.min(30, Math.max(1, Math.floor(limit) || 9));
+        const skip = (safePage - 1) * safeLimit;
 
         const where = {
             OR: [{ userId: null }, { user: { deletedAt: null } }],
         };
 
-        const [requests, total] = await Promise.all([
+        // This runs for anonymous visitors (and is callable as a server
+        // action), so we select ONLY non-personal columns. Requester name,
+        // email and phone never leave the server from here.
+        const [rows, total] = await Promise.all([
             prisma.bloodRequest.findMany({
                 where,
-                include: {
-                    user: {
-                        select: {
-                            name: true,
-                            email: true,
-                        },
-                    },
-                    city: {
-                        select: {
-                            id: true,
-                            regionId: true,
-                        },
-                    },
+                select: {
+                    id: true,
+                    description: true,
+                    bloodGroup: true,
+                    cityId: true,
+                    location: true,
+                    status: true,
+                    createdAt: true,
+                    phone: true,
                 },
-                orderBy: {
-                    createdAt: 'desc',
-                },
+                orderBy: { createdAt: 'desc' },
                 skip,
-                take: limit,
+                take: safeLimit,
             }),
             prisma.bloodRequest.count({ where }),
         ]);
 
+        const requests: PublicBloodRequest[] = rows.map(
+            ({ phone, description, ...r }) => {
+                const active = r.status.toLowerCase() === 'active';
+                return {
+                    ...r,
+                    bloodGroup: r.bloodGroup as BloodGroup,
+                    // Closed requests keep their story but lose free text,
+                    // which may carry a patient name or a number.
+                    description: active
+                        ? maskContactsInText(description)
+                        : null,
+                    canReveal: active && !!phone,
+                };
+            },
+        );
+
         return {
             requests,
             total,
-            totalPages: Math.ceil(total / limit),
-            currentPage: page,
+            totalPages: Math.ceil(total / safeLimit),
+            currentPage: safePage,
         };
     } catch (error) {
         console.error('Error fetching blood requests:', error);

@@ -2,6 +2,7 @@ import { PasswordResetEmail } from '@/emails/password-reset';
 import { PasswordChangedEmail } from '@/emails/password-changed';
 import { InvitationEmail } from '@/emails/invitation-email';
 import { EmailVerificationEmail } from '@/emails/email-verification';
+import { ContactRevealEmail } from '@/emails/contact-reveal';
 import nodemailer from 'nodemailer';
 import { render } from '@react-email/components';
 import { Resend } from 'resend';
@@ -176,4 +177,27 @@ export async function sendVerificationEmail(
         console.error('Error sending verification email:', error);
         throw error;
     }
+}
+
+/** Throws on failure: the caller decides whether to roll back its audit row. */
+export async function sendContactRevealEmail(
+    email: string,
+    locale: string,
+    data: {
+        bloodGroup: string;
+        city: string;
+        location: string;
+        name: string | null;
+        phone: string;
+    },
+) {
+    const loc = getResolvedLocale(locale);
+    const dict = await getDictionaryForLocale(loc);
+    const t = dict.emails.contactReveal;
+
+    const element = ContactRevealEmail({ ...data, locale: loc, t });
+    const html = await render(element, { pretty: true });
+    const text = await render(element, { plainText: true });
+
+    await sendEmail(email, t.subject, html, text);
 }
