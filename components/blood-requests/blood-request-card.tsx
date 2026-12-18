@@ -1,15 +1,12 @@
 'use client';
 
-import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { getBloodGroupLabel } from '@/config/blood-group';
 import { getLocation } from '@/config/locations';
-import { getStatusColor } from '@/lib/utils';
+import { cn, formatDate } from '@/lib/utils';
 import { PublicBloodRequest } from '@/types/blood-request';
+import { StatusDot } from '@/components/custom/status-dot';
 import { RevealContactDialog } from '@/components/blood-requests/reveal-contact-dialog';
-import { InboxIcon } from '@heroicons/react/24/outline';
-import { formatDate } from '@/lib/utils';
-import { Calendar, MapPin } from 'lucide-react';
 
 interface BloodRequestCardProps {
     request: PublicBloodRequest;
@@ -26,82 +23,91 @@ export function BloodRequestCard({
     lang,
     isRTL,
 }: BloodRequestCardProps) {
+    const status = request.status.toLowerCase();
+    const isActive = status === 'active';
+    const place = getLocation(request.cityId, isRTL);
+    const reveal = dict.bloodRequests.reveal;
+
     return (
-        <Card className="h-full flex flex-col shadow-sm hover:shadow-md transition-shadow duration-200 bg-card">
-            <CardContent className="flex-1 p-4">
-                <div className="space-y-3">
-                    {/* Header with badges */}
-                    <div className="flex items-center justify-between">
-                        <Badge
-                            variant="secondary"
-                            className="bg-red-50 text-red-700 hover:bg-red-100 dark:bg-red-900/50 dark:text-red-400 dark:hover:bg-red-900/60 font-semibold text-sm px-2 py-1"
-                            dir="ltr"
-                        >
-                            {getBloodGroupLabel(
-                                request.bloodGroup,
-                                dict,
-                                'request',
-                            )}
-                        </Badge>
-                        <Badge
-                            variant="outline"
-                            className={`${getStatusColor(request.status)} text-xs px-2 py-1`}
-                        >
-                            {
-                                dict.bloodRequests.status[
-                                    request.status.toLowerCase()
-                                ]
-                            }
-                        </Badge>
-                    </div>
-
-                    {/* Location info in a more compact layout */}
-                    <div className="space-y-1.5">
-                        <div className="flex items-center gap-1.5 text-sm text-foreground">
-                            <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
-                            <span className="font-medium">
-                                {getLocation(request.cityId, isRTL)?.regionName}
-                            </span>
-                            <span className="text-muted-foreground/50">•</span>
-                            <span>
-                                {getLocation(request.cityId, isRTL)?.cityName}
-                            </span>
-                        </div>
-
-                        {request.location && (
-                            <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                                <InboxIcon className="h-3.5 w-3.5 text-muted-foreground" />
-                                <span className="truncate">
-                                    {request.location}
-                                </span>
-                            </div>
+        <Card
+            className={cn(
+                'flex h-full flex-col rounded-xl border border-border/60 bg-card shadow-none transition-colors duration-200 hover:border-foreground/20',
+                !isActive && 'bg-muted/20',
+            )}
+        >
+            <CardContent className="flex flex-1 flex-col gap-4 p-5">
+                <div className="flex items-start justify-between gap-4">
+                    <span
+                        dir="ltr"
+                        className={cn(
+                            'font-display text-4xl font-semibold leading-none tracking-tight',
+                            isActive
+                                ? 'text-brand-600 dark:text-brand-400'
+                                : 'text-muted-foreground/60',
                         )}
-
-                        <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                            <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
-                            <span className="truncate">
-                                {formatDate(
-                                    request.createdAt.toISOString(),
-                                    lang,
-                                )}
-                            </span>
-                        </div>
-                    </div>
-
-                    {/* Description */}
-                    {request.description && (
-                        <div className="bg-muted/30 rounded-lg p-3 border-l-4 border-brand-500/20">
-                            <p className="text-sm text-foreground">
-                                {request.description}
-                            </p>
-                        </div>
-                    )}
+                    >
+                        {getBloodGroupLabel(
+                            request.bloodGroup,
+                            dict,
+                            'request',
+                        )}
+                    </span>
+                    <StatusDot
+                        tone={isActive ? 'live' : 'closed'}
+                        className="pt-1"
+                    >
+                        {dict.bloodRequests.status[status]}
+                    </StatusDot>
                 </div>
+
+                <div className="space-y-0.5">
+                    <p className="text-base font-medium text-foreground">
+                        {place?.cityName}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                        {request.location || place?.regionName}
+                    </p>
+                </div>
+
+                {request.description && (
+                    // dir="auto": the message may be Arabic inside a French page.
+                    <div
+                        dir="auto"
+                        className={cn(
+                            'rounded-lg px-4 pb-4 pt-1',
+                            isActive
+                                ? 'bg-brand-50/70 dark:bg-brand-950/40'
+                                : 'bg-muted/40',
+                        )}
+                    >
+                        <span
+                            aria-hidden="true"
+                            className={cn(
+                                'block h-8 select-none font-display text-5xl leading-[1.2]',
+                                isActive
+                                    ? 'text-brand-300 dark:text-brand-700'
+                                    : 'text-muted-foreground/30',
+                            )}
+                        >
+                            &ldquo;
+                        </span>
+                        <p className="line-clamp-6 text-sm leading-relaxed text-foreground/85">
+                            {request.description}
+                        </p>
+                    </div>
+                )}
+
+                <p className="mt-auto text-xs tabular-nums text-muted-foreground">
+                    {place?.regionName && request.location
+                        ? `${place.regionName} · `
+                        : ''}
+                    {formatDate(request.createdAt.toISOString(), lang)}
+                </p>
             </CardContent>
 
-            {/* Contacts are never in the page: they sit behind a rate-limited action. */}
+            {/* Contacts never ship in the page: they sit behind a rate-limited action. */}
             {request.canReveal && (
-                <CardFooter className="p-4 pt-0">
+                <CardFooter className="px-5 pb-5 pt-0">
                     <RevealContactDialog
                         requestId={request.id}
                         signedIn={signedIn}
@@ -109,16 +115,15 @@ export function BloodRequestCard({
                     />
                 </CardFooter>
             )}
-            {!request.canReveal &&
-                request.status.toLowerCase() !== 'active' && (
-                    <CardFooter className="p-4 pt-0">
-                        <p className="text-sm text-muted-foreground">
-                            {request.status.toLowerCase() === 'fulfilled'
-                                ? dict.bloodRequests.reveal.fulfilledNote
-                                : dict.bloodRequests.reveal.cancelledNote}
-                        </p>
-                    </CardFooter>
-                )}
+            {!isActive && (
+                <CardFooter className="px-5 pb-5 pt-0">
+                    <p className="text-sm text-muted-foreground">
+                        {status === 'fulfilled'
+                            ? reveal.fulfilledNote
+                            : reveal.cancelledNote}
+                    </p>
+                </CardFooter>
+            )}
         </Card>
     );
 }

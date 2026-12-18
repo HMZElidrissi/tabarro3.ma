@@ -65,7 +65,7 @@ export function DeleteAccountSection({ dict }: DeleteAccountSectionProps) {
                     <Button
                         variant="destructive"
                         size="sm"
-                        className="w-full gap-2 bg-red-600/80 hover:bg-red-600 border-0 text-white text-xs font-semibold transition-all duration-200"
+                        className="w-full gap-2 border-0 text-xs font-semibold transition-all duration-200"
                     >
                         <Trash2 className="h-3.5 w-3.5" />
                         {t.trigger}

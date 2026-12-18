@@ -61,7 +61,7 @@ const SignupInvitation = ({ dict, isRTL }: SignupInvitationProps) => {
                         </Button>
 
                         <Droplets className="h-12 w-12 text-white/90 mb-4" />
-                        <h2 className="text-2xl font-bold text-white mb-2">
+                        <h2 className="text-2xl font-semibold text-white mb-2">
                             {dict.title}
                         </h2>
                         <p className="text-brand-50 text-sm">{dict.subtitle}</p>
@@ -80,9 +80,9 @@ const SignupInvitation = ({ dict, isRTL }: SignupInvitationProps) => {
                             </div>
                         </div>
 
-                        <div className="flex items-center gap-3 p-2 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 rounded-lg transition-colors">
-                            <div className="h-8 w-8 rounded-full bg-blue-100 dark:bg-blue-900/50 flex items-center justify-center">
-                                <Users className="h-4 w-4 text-blue-500 dark:text-blue-400" />
+                        <div className="flex items-center gap-3 p-2 hover:bg-brand-50/50 dark:hover:bg-brand-900/20 rounded-lg transition-colors">
+                            <div className="h-8 w-8 rounded-full bg-brand-100 dark:bg-brand-900/50 flex items-center justify-center">
+                                <Users className="h-4 w-4 text-brand-600 dark:text-brand-400" />
                             </div>
                             <div className="text-sm text-muted-foreground">
                                 {dict.features.connect}
@@ -106,7 +106,7 @@ const SignupInvitation = ({ dict, isRTL }: SignupInvitationProps) => {
                         <Link href="/sign-up" className="w-full">
                             <Button
                                 onClick={handleSignup}
-                                className="w-full bg-brand-600 hover:bg-brand-700 text-white dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/90 font-bold h-11"
+                                className="w-full /90 font-bold h-11"
                             >
                                 {dict.cta.create}
                                 <ArrowRight

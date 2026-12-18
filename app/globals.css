@@ -37,7 +37,7 @@
         --sidebar-accent-foreground: 240 5.9% 10%;
         --sidebar-border: 220 13% 91%;
         --sidebar-ring: 217.2 91.2% 59.8%;
-        --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+        --ease-out: cubic-bezier(0.2, 0, 0, 1);
     }
     .dark {
         --background: 0 0% 3.9%;
@@ -98,7 +98,7 @@
     @keyframes fade-in-up {
         from {
             opacity: 0;
-            transform: translateY(16px);
+            transform: translateY(6px);
         }
         to {
             opacity: 1;
@@ -114,7 +114,7 @@
     /* Staggered reveal: use with animate-fade-in-up and animation-delay on children */
     .section-reveal > * {
         opacity: 0;
-        animation: fade-in-up 0.55s var(--ease-spring) forwards;
+        animation: fade-in-up 0.35s var(--ease-out) forwards;
     }
     .section-reveal > *:nth-child(1) {
         animation-delay: 0ms;
@@ -135,34 +135,17 @@
         animation-delay: 400ms;
     }
 
-    /* Subtle section depth: soft gradient band */
+    /* Sections share the page background; no tinted wash. */
     .section-band {
-        background: linear-gradient(
-            180deg,
-            hsl(var(--background)) 0%,
-            hsl(var(--muted) / 0.35) 45%,
-            hsl(var(--muted) / 0.5) 50%,
-            hsl(var(--muted) / 0.35) 55%,
-            hsl(var(--background)) 100%
-        );
+        background: none;
     }
 
-    /* Card lift on hover: depth + motion */
+    /* Cards respond with a quiet border change, no movement. */
     .card-lift {
-        transition:
-            transform 0.3s var(--ease-spring),
-            box-shadow 0.3s ease;
+        transition: border-color 0.2s var(--ease-out);
     }
     .card-lift:hover {
-        transform: translateY(-4px);
-        box-shadow:
-            0 12px 40px -12px rgb(0 0 0 / 0.15),
-            0 0 0 1px hsl(var(--border) / 0.5);
-    }
-    .dark .card-lift:hover {
-        box-shadow:
-            0 12px 40px -12px rgb(0 0 0 / 0.4),
-            0 0 0 1px hsl(var(--border) / 0.5);
+        border-color: hsl(var(--foreground) / 0.2);
     }
 
     /* Subtle noise texture overlay (use on hero/sections for depth) */

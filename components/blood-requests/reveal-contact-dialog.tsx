@@ -73,11 +73,7 @@ export function RevealContactDialog({
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogTrigger asChild>
-                <Button
-                    variant="default"
-                    size="sm"
-                    className="w-full bg-green-600 hover:bg-green-700 text-white dark:bg-green-700 dark:hover:bg-green-800"
-                >
+                <Button variant="default" size="sm" className="w-full">
                     <Phone className="h-4 w-4 me-2" />
                     {t.button}
                 </Button>
@@ -106,10 +102,7 @@ export function RevealContactDialog({
                                 </span>
                             </p>
                         )}
-                        <Button
-                            asChild
-                            className="w-full bg-green-600 hover:bg-green-700 text-white"
-                        >
+                        <Button asChild className="w-full">
                             <a href={`tel:${view.phone}`} dir="ltr">
                                 <Phone className="h-4 w-4 me-2" />
                                 {t.call} {view.phone}

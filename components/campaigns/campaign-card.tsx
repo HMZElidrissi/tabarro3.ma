@@ -2,13 +2,16 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Calendar, MapPin, Phone, User, Clock } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 import { Campaign } from '@/types/campaign';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { StatusDot } from '@/components/custom/status-dot';
 import { participateInCampaign } from '@/actions/home';
 import { format } from 'date-fns';
+import { arMA, enUS, fr } from 'date-fns/locale';
+import { cn } from '@/lib/utils';
+import { getLocation } from '@/config/locations';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -19,13 +22,13 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { cn } from '@/lib/utils';
 
 interface CampaignCardProps {
     campaign: Campaign;
     authenticated: boolean;
     userId?: string;
     dict: any;
+    lang?: string;
     passed?: boolean;
 }
 
@@ -34,6 +37,7 @@ export function CampaignCard({
     authenticated,
     userId,
     dict,
+    lang = 'fr',
     passed = false,
 }: CampaignCardProps) {
     const router = useRouter();
@@ -72,112 +76,91 @@ export function CampaignCard({
         new Date(campaign.startTime) <= new Date() &&
         new Date(campaign.endTime) >= new Date();
 
-    const getStatusBadge = () => {
-        if (isOngoing) {
-            return {
-                text: dict.Ongoing,
-                className:
-                    'bg-green-100 text-green-700 border-green-200 dark:bg-green-900/50 dark:text-green-400 dark:border-green-800',
-            };
-        }
-        if (isUpcoming) {
-            return {
-                text: dict.Upcoming,
-                className:
-                    'bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-900/50 dark:text-blue-400 dark:border-blue-800',
-            };
-        }
-        return {
-            text: dict.Past,
-            className: 'bg-muted text-muted-foreground border-border',
-        };
-    };
+    const status = isOngoing
+        ? { tone: 'live' as const, text: dict.Ongoing }
+        : isUpcoming
+          ? { tone: 'upcoming' as const, text: dict.Upcoming }
+          : { tone: 'closed' as const, text: dict.Past };
 
-    const statusBadge = getStatusBadge();
+    const locale = { fr, en: enUS, ar: arMA }[lang as 'fr' | 'en' | 'ar'] ?? fr;
+    const start = new Date(campaign.startTime);
+    const end = new Date(campaign.endTime);
+    const multiDay = format(start, 'yyyy-MM-dd') !== format(end, 'yyyy-MM-dd');
+    // Organizers often wrap titles in emoji; keep the words.
+    const title = campaign.name
+        .replace(/\p{Extended_Pictographic}\uFE0F?/gu, '')
+        .trim();
+    const dimmed = status.tone === 'closed';
+    const place = getLocation(campaign.cityId, lang === 'ar');
+    const dateLabel = multiDay
+        ? `${format(start, 'd MMMM', { locale })} – ${format(end, 'd MMMM yyyy', { locale })}`
+        : format(start, 'd MMMM yyyy', { locale });
 
     return (
         <>
-            <Card className="group h-full flex flex-col transition-all duration-200 hover:shadow-lg hover:-translate-y-1 border-0 shadow-sm bg-card/50 backdrop-blur-sm">
-                <CardContent className="flex-1 p-4">
-                    {/* Header with status badge */}
-                    <div className="flex items-start justify-between mb-3 gap-2">
-                        <Badge
-                            variant="outline"
+            <Card
+                className={cn(
+                    'flex h-full flex-col rounded-xl border border-border/60 bg-card shadow-none transition-colors duration-200 hover:border-foreground/20',
+                    dimmed && 'bg-muted/20',
+                )}
+            >
+                <CardContent className="flex flex-1 flex-col gap-4 p-5">
+                    <div className="flex items-start justify-between gap-4">
+                        <span
                             className={cn(
-                                'text-xs font-medium px-2 py-1 shrink-0',
-                                statusBadge.className,
+                                'font-display text-3xl font-semibold leading-tight tracking-tight',
+                                dimmed
+                                    ? 'text-muted-foreground/60'
+                                    : 'text-brand-600 dark:text-brand-400',
                             )}
                         >
-                            <Clock className="w-3 h-3 me-1" />
-                            {statusBadge.text}
-                        </Badge>
-                        {isParticipating && (
-                            <Badge
-                                variant="outline"
-                                className="bg-brand-50 text-brand-700 border-brand-200 dark:bg-brand-900/50 dark:text-brand-400 dark:border-brand-800 text-xs shrink-0"
-                            >
-                                {dict.Participating}
-                            </Badge>
-                        )}
-                    </div>
-
-                    {/* Campaign Title */}
-                    <h3 className="font-semibold text-foreground mb-3 line-clamp-2 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
-                        {campaign.name}
-                    </h3>
-
-                    {/* Campaign Details - Compact Grid */}
-                    <div className="space-y-2.5 text-sm">
-                        <div className="flex items-center gap-2 text-muted-foreground">
-                            <User className="h-3.5 w-3.5 text-muted-foreground/80 shrink-0" />
-                            <span className="truncate">
-                                {campaign.organization!.name}
-                            </span>
-                        </div>
-
-                        <div className="flex items-center gap-2 text-muted-foreground">
-                            <MapPin className="h-3.5 w-3.5 text-muted-foreground/80 shrink-0" />
-                            <span className="truncate">
-                                {campaign.location}
-                            </span>
-                        </div>
-
-                        <div className="flex items-center gap-2 text-muted-foreground">
-                            <Calendar className="h-3.5 w-3.5 text-muted-foreground/80 shrink-0" />
-                            <span className="truncate">
-                                {format(campaign.startTime, 'dd/MM/yy')} -{' '}
-                                {format(campaign.endTime, 'dd/MM/yy')}
-                            </span>
-                        </div>
-
-                        {campaign.organization?.phone && (
-                            <div className="flex items-center gap-2 text-muted-foreground">
-                                <Phone className="h-3.5 w-3.5 text-muted-foreground/80 shrink-0" />
-                                <span className="truncate">
-                                    {campaign.organization.phone}
+                            {place?.cityName}
+                        </span>
+                        <div className="flex flex-col items-end gap-1 pt-1.5">
+                            <StatusDot tone={status.tone}>
+                                {status.text}
+                            </StatusDot>
+                            {isParticipating && (
+                                <span className="text-xs font-medium text-brand-700 dark:text-brand-400">
+                                    {dict.Participating}
                                 </span>
-                            </div>
-                        )}
+                            )}
+                        </div>
                     </div>
 
-                    {/* Description - Compact */}
+                    <div className="space-y-0.5">
+                        <h3 className="line-clamp-2 text-base font-medium text-foreground">
+                            {title}
+                        </h3>
+                        <p className="text-sm text-muted-foreground">
+                            {campaign.organization!.name}
+                        </p>
+                    </div>
+
                     {campaign.description && (
-                        <p className="text-sm text-muted-foreground mt-4">
+                        <p className="line-clamp-4 text-sm leading-relaxed text-foreground/80">
                             {campaign.description}
                         </p>
                     )}
+
+                    <div className="mt-auto space-y-1 text-xs text-muted-foreground">
+                        <p className="flex items-start gap-1.5">
+                            <MapPin
+                                aria-hidden="true"
+                                className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                            />
+                            <span>{campaign.location}</span>
+                        </p>
+                        <p className="tabular-nums ps-5">{dateLabel}</p>
+                    </div>
                 </CardContent>
 
                 {!passed && (
-                    <CardFooter className="p-4 pt-0">
+                    <CardFooter className="px-5 pb-5 pt-0">
                         <Button
                             variant={isParticipating ? 'outline' : 'default'}
                             size="sm"
-                            className={cn(
-                                'w-full font-medium transition-all',
-                                !isParticipating &&
-                                    'bg-brand-600 hover:bg-brand-700 text-white dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/90 shadow-sm',
-                            )}
+                            className="w-full"
                             onClick={handleParticipate}
                             disabled={isParticipating || isLoading}
                         >

@@ -20,7 +20,7 @@ export default async function LatestBlogPosts({
     return (
         <div className="section-band max-w-7xl py-16 md:py-20 mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
-                <h2 className="font-display text-3xl font-bold mb-4 bg-clip-text text-transparent bg-gradient-to-r from-brand-600 to-brand-400 dark:from-brand-400 dark:to-brand-300 tracking-tight sm:text-4xl">
+                <h2 className="font-display text-3xl font-semibold mb-4 text-foreground tracking-tight sm:text-4xl">
                     {dictionary.blog?.title || 'Blood Donation Blog'}
                 </h2>
                 <p className="text-muted-foreground max-w-2xl mx-auto text-lg leading-relaxed">
@@ -31,14 +31,14 @@ export default async function LatestBlogPosts({
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {posts.slice(0, 3).map(post => (
                     <div key={post.id} className="group">
-                        <div className="bg-card rounded-2xl shadow-md overflow-hidden h-full flex flex-col border border-border/60 card-lift">
+                        <div className="bg-card rounded-2xl overflow-hidden h-full flex flex-col border border-border/60 card-lift">
                             {/* Image with hover zoom effect */}
                             <div className="relative h-52 overflow-hidden">
                                 <Image
                                     src={post.coverImage}
                                     alt={post.title}
                                     fill
-                                    className="object-cover transform transition-transform group-hover:scale-105"
+                                    className="object-cover"
                                 />
 
                                 {/* Category Tag */}
@@ -69,7 +69,7 @@ export default async function LatestBlogPosts({
                                     </span>
                                 </div>
 
-                                <h3 className="text-xl font-bold mb-3 text-foreground group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
+                                <h3 className="text-xl font-semibold mb-3 text-foreground group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
                                     <Link href={`/blog/${post.slug}`}>
                                         {post.title}
                                     </Link>

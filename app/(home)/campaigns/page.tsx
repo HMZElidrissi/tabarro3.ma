@@ -92,6 +92,7 @@ export default async function CampaignsPage({
                     userId={userId}
                     dict={dict}
                     isRTL={isRTL}
+                    lang={lang}
                     totalPages={campaignsData.totalPages}
                     currentPage={campaignsData.currentPage}
                     total={campaignsData.total}

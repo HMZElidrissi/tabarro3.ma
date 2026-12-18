@@ -45,11 +45,9 @@ export async function getBloodRequests(page: number = 1, limit: number = 9) {
                 return {
                     ...r,
                     bloodGroup: r.bloodGroup as BloodGroup,
-                    // Closed requests keep their story but lose free text,
-                    // which may carry a patient name or a number.
-                    description: active
-                        ? maskContactsInText(description)
-                        : null,
+                    // Phone numbers and emails typed into the text are masked
+                    // for every status. Names in free text can't be detected.
+                    description: maskContactsInText(description),
                     canReveal: active && !!phone,
                 };
             },

@@ -136,7 +136,7 @@ export function MobileNav({ dict, initialLocale }: MobileNavProps) {
                             <>
                                 <Button
                                     variant="default"
-                                    className="w-full bg-brand-600 text-white hover:bg-brand-700 dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/90"
+                                    className="w-full /90"
                                     onClick={() => setIsOpen(false)}
                                 >
                                     <Link
@@ -175,7 +175,7 @@ export function MobileNav({ dict, initialLocale }: MobileNavProps) {
                                 <Button
                                     asChild
                                     variant="default"
-                                    className="w-full bg-brand-600 text-white hover:bg-brand-700 dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/90"
+                                    className="w-full /90"
                                     onClick={() => setIsOpen(false)}
                                 >
                                     <Link href="/sign-in">

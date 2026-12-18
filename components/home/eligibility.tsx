@@ -1,383 +1,233 @@
 'use client';
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import {
-    Heart,
-    Scale,
-    Clock,
-    AlertTriangle,
-    XCircle,
-    Stethoscope,
-    Shield,
-    CheckCircle,
-    User,
-    Activity,
-} from 'lucide-react';
-import { cn } from '@/lib/utils';
+import Link from 'next/link';
+import type { ReactNode } from 'react';
 
 interface EligibilityProps {
     dict: any;
-    isRTL: boolean;
+    isRTL?: boolean;
 }
 
-export function EligibilityComponent({ dict, isRTL }: EligibilityProps) {
-    const basicRequirements = [
-        {
-            icon: User,
-            title: dict.eligibility?.basicRequirements?.age?.title,
-            description: dict.eligibility?.basicRequirements?.age?.description,
-            color: 'text-blue-600 dark:text-blue-400',
-            bgColor: 'bg-blue-50 dark:bg-blue-950/50',
-        },
-        {
-            icon: Scale,
-            title: dict.eligibility?.basicRequirements?.weight?.title,
-            description:
-                dict.eligibility?.basicRequirements?.weight?.description,
-            color: 'text-green-600 dark:text-green-400',
-            bgColor: 'bg-green-50 dark:bg-green-950/50',
-        },
-    ];
+const TEMPORARY_KEYS = [
+    'vaccination',
+    'covid',
+    'animalSerum',
+    'humanSerum',
+    'dental',
+    'cupping',
+    'surgery',
+    'usedSyringe',
+    'endoscopy',
+    'diarrhea',
+    'inflammation',
+    'piercing',
+    'tattoo',
+    'tuberculosis',
+] as const;
 
-    const temporaryDeferrals = [
-        {
-            period: dict.eligibility?.temporaryDeferrals?.vaccination?.period,
-            condition:
-                dict.eligibility?.temporaryDeferrals?.vaccination?.condition,
-            icon: Shield,
-        },
-        {
-            period: dict.eligibility?.temporaryDeferrals?.covid?.period,
-            condition: dict.eligibility?.temporaryDeferrals?.covid?.condition,
-            icon: Shield,
-        },
-        {
-            period: dict.eligibility?.temporaryDeferrals?.animalSerum?.period,
-            condition:
-                dict.eligibility?.temporaryDeferrals?.animalSerum?.condition,
-            icon: Activity,
-        },
-        {
-            period: dict.eligibility?.temporaryDeferrals?.humanSerum?.period,
-            condition:
-                dict.eligibility?.temporaryDeferrals?.humanSerum?.condition,
-            icon: Activity,
-        },
-        {
-            period: dict.eligibility?.temporaryDeferrals?.dental?.period,
-            condition: dict.eligibility?.temporaryDeferrals?.dental?.condition,
-            icon: Activity,
-        },
-        {
-            period: dict.eligibility?.temporaryDeferrals?.cupping?.period,
-            condition: dict.eligibility?.temporaryDeferrals?.cupping?.condition,
-            icon: Activity,
-        },
-        {
-            period: dict.eligibility?.temporaryDeferrals?.surgery?.period,
-            condition: dict.eligibility?.temporaryDeferrals?.surgery?.condition,
-            icon: Activity,
-        },
-        {
-            period: dict.eligibility?.temporaryDeferrals?.usedSyringe?.period,
-            condition:
-                dict.eligibility?.temporaryDeferrals?.usedSyringe?.condition,
-            icon: AlertTriangle,
-        },
-        {
-            period: dict.eligibility?.temporaryDeferrals?.endoscopy?.period,
-            condition:
-                dict.eligibility?.temporaryDeferrals?.endoscopy?.condition,
-            icon: Activity,
-        },
-        {
-            period: dict.eligibility?.temporaryDeferrals?.diarrhea?.period,
-            condition:
-                dict.eligibility?.temporaryDeferrals?.diarrhea?.condition,
-            icon: Activity,
-        },
-        {
-            period: dict.eligibility?.temporaryDeferrals?.inflammation?.period,
-            condition:
-                dict.eligibility?.temporaryDeferrals?.inflammation?.condition,
-            icon: Activity,
-        },
-        {
-            period: dict.eligibility?.temporaryDeferrals?.piercing?.period,
-            condition:
-                dict.eligibility?.temporaryDeferrals?.piercing?.condition,
-            icon: Activity,
-        },
-        {
-            period: dict.eligibility?.temporaryDeferrals?.tattoo?.period,
-            condition: dict.eligibility?.temporaryDeferrals?.tattoo?.condition,
-            icon: Activity,
-        },
-        {
-            period: dict.eligibility?.temporaryDeferrals?.tuberculosis?.period,
-            condition:
-                dict.eligibility?.temporaryDeferrals?.tuberculosis?.condition,
-            icon: Activity,
-        },
-    ];
+const PERMANENT_KEYS = [
+    'bloodTransfusion',
+    'leprosy',
+    'aids',
+    'hepatitis',
+] as const;
 
-    const permanentDeferrals = [
-        dict.eligibility?.permanentDeferrals?.bloodTransfusion,
-        dict.eligibility?.permanentDeferrals?.leprosy,
-        dict.eligibility?.permanentDeferrals?.aids,
-        dict.eligibility?.permanentDeferrals?.hepatitis,
-    ];
+const MEDICAL_KEYS = [
+    'hypertension',
+    'diabetes',
+    'asthma',
+    'heartDisease',
+    'neurologicalDisorders',
+    'psychiatricDisorders',
+    'cancer',
+    'malaria',
+    'england',
+    'ivDrugs',
+    'unprotectedSex',
+    'maleRelations',
+    'cornealTransplant',
+    'duraMaterTransplant',
+    'growthHormone',
+] as const;
 
-    const medicalDecisionRequired = [
-        dict.eligibility?.medicalDecision?.hypertension,
-        dict.eligibility?.medicalDecision?.diabetes,
-        dict.eligibility?.medicalDecision?.asthma,
-        dict.eligibility?.medicalDecision?.heartDisease,
-        dict.eligibility?.medicalDecision?.neurologicalDisorders,
-        dict.eligibility?.medicalDecision?.psychiatricDisorders,
-        dict.eligibility?.medicalDecision?.cancer,
-        dict.eligibility?.medicalDecision?.malaria,
-        dict.eligibility?.medicalDecision?.england,
-        dict.eligibility?.medicalDecision?.ivDrugs,
-        dict.eligibility?.medicalDecision?.unprotectedSex,
-        dict.eligibility?.medicalDecision?.maleRelations,
-        dict.eligibility?.medicalDecision?.cornealTransplant,
-        dict.eligibility?.medicalDecision?.duraMaterTransplant,
-        dict.eligibility?.medicalDecision?.growthHormone,
+function Section({
+    index,
+    title,
+    subtitle,
+    children,
+}: {
+    index: number;
+    title?: string;
+    subtitle?: string;
+    children: ReactNode;
+}) {
+    return (
+        <section className="mt-14">
+            <div className="flex items-baseline gap-3">
+                <span className="font-display text-sm font-semibold tabular-nums text-brand-600 dark:text-brand-400">
+                    {String(index).padStart(2, '0')}
+                </span>
+                <h2 className="text-xl font-semibold text-foreground">
+                    {title}
+                </h2>
+            </div>
+            {subtitle && (
+                <p className="mt-1 text-sm text-muted-foreground ps-8">
+                    {subtitle}
+                </p>
+            )}
+            <div className="mt-5">{children}</div>
+        </section>
+    );
+}
+
+const listClass =
+    'divide-y divide-border/60 rounded-xl border border-border/60 bg-card';
+
+export function EligibilityComponent({ dict }: EligibilityProps) {
+    const e = dict.eligibility ?? {};
+
+    const basic = [e.basicRequirements?.age, e.basicRequirements?.weight];
+    const temporary = TEMPORARY_KEYS.map(k => e.temporaryDeferrals?.[k]);
+    const permanent = PERMANENT_KEYS.map(k => e.permanentDeferrals?.[k]);
+    const medical = MEDICAL_KEYS.map(k => e.medicalDecision?.[k]);
+
+    // Pull the figures out of the sentence so they can lead the card.
+    const nums = (t?: string) => t?.match(/\d+/g) ?? [];
+    const ageNums = nums(basic[0]?.description);
+    const weightNums = nums(basic[1]?.description);
+    const figures = [
+        ageNums.length > 1 ? `${ageNums[0]}–${ageNums[1]}` : ageNums[0],
+        weightNums[0] ? `${weightNums[0]} kg` : undefined,
     ];
 
     return (
-        <div className="container mx-auto px-4 py-16">
-            {/* Hero Section */}
-            <div className="text-center mb-10 relative">
-                <div className="absolute -top-6 left-1/2 transform -translate-x-1/2 opacity-10">
-                    <svg
-                        width="120"
-                        height="120"
-                        viewBox="0 0 24 24"
-                        fill="currentColor"
-                        className="text-brand-600 dark:text-brand-400"
-                    >
-                        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
-                    </svg>
-                </div>
-
-                <h1 className="text-3xl md:text-4xl font-bold mb-3 bg-clip-text text-transparent bg-gradient-to-r from-brand-600 to-brand-400 dark:from-brand-400 dark:to-brand-300">
-                    {dict.eligibility?.title}
-                </h1>
-                <p className="text-muted-foreground max-w-2xl mx-auto text-base leading-relaxed">
-                    {dict.eligibility?.description}
-                </p>
-
-                <div className="mt-4 w-16 h-1 bg-brand-500 dark:bg-brand-400 mx-auto rounded-full"></div>
-            </div>
-
-            {/* Basic Requirements */}
-            <div className="mb-10">
-                <div className="text-center mb-6">
-                    <h2 className="text-2xl font-bold text-foreground mb-2">
-                        {dict.eligibility?.basicRequirementsTitle}
-                    </h2>
-                    <p className="text-muted-foreground max-w-2xl mx-auto text-sm">
-                        {dict.eligibility?.basicRequirementsSubtitle}
+        <>
+            <header className="bg-gradient-to-br from-brand-600 to-brand-800 dark:bg-card dark:bg-none">
+                <div className="mx-auto max-w-3xl px-4 py-14 text-center sm:px-6">
+                    <h1 className="text-3xl font-semibold text-white md:text-4xl dark:text-foreground">
+                        {e.title}
+                    </h1>
+                    <p className="mx-auto mt-3 max-w-2xl text-base leading-relaxed text-white/85 dark:text-muted-foreground">
+                        {e.description}
                     </p>
                 </div>
+            </header>
 
-                <div className="grid md:grid-cols-2 gap-4 max-w-3xl mx-auto">
-                    {basicRequirements.map((req, index) => (
-                        <Card
-                            key={index}
-                            className="border-none shadow-md hover:shadow-lg transition-shadow duration-300 bg-card"
-                        >
-                            <CardContent className="p-4">
-                                <div className="flex items-center mb-2">
-                                    <div
-                                        className={cn(
-                                            'p-2 rounded-full',
-                                            req.bgColor,
-                                        )}
+            <div className="mx-auto max-w-3xl px-4 pb-16 pt-4 sm:px-6">
+                <Section
+                    index={1}
+                    title={e.basicRequirementsTitle}
+                    subtitle={e.basicRequirementsSubtitle}
+                >
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        {basic.map((req, i) => (
+                            <div
+                                key={i}
+                                className="rounded-xl border border-border/60 bg-card p-6"
+                            >
+                                {figures[i] && (
+                                    <p
+                                        dir="ltr"
+                                        className="text-start font-display text-5xl font-semibold leading-none tracking-tight text-brand-600 dark:text-brand-400"
                                     >
-                                        <req.icon
-                                            className={cn('w-4 h-4', req.color)}
-                                        />
-                                    </div>
-                                    <h3
-                                        className={cn(
-                                            'text-lg font-semibold text-foreground',
-                                            isRTL ? 'mr-3' : 'ml-3',
-                                        )}
-                                    >
-                                        {req.title}
-                                    </h3>
-                                </div>
-                                <p className="text-muted-foreground text-sm">
-                                    {req.description}
+                                        {figures[i]}
+                                    </p>
+                                )}
+                                <h3 className="mt-4 text-base font-medium text-foreground">
+                                    {req?.title}
+                                </h3>
+                                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                                    {req?.description}
                                 </p>
-                            </CardContent>
-                        </Card>
-                    ))}
-                </div>
-            </div>
+                            </div>
+                        ))}
+                    </div>
+                </Section>
 
-            {/* Temporary Deferrals */}
-            <div className="mb-10">
-                <div className="text-center mb-6">
-                    <h2 className="text-2xl font-bold text-foreground mb-2 flex items-center justify-center">
-                        <Clock
-                            className={cn(
-                                'w-6 h-6 text-yellow-600 dark:text-yellow-400',
-                                isRTL ? 'ml-2' : 'mr-2',
-                            )}
-                        />
-                        {dict.eligibility?.temporaryDeferralsTitle}
-                    </h2>
-                    <p className="text-muted-foreground max-w-2xl mx-auto text-sm">
-                        {dict.eligibility?.temporaryDeferralsSubtitle}
-                    </p>
-                </div>
-
-                <Card className="border-none shadow-md bg-card">
-                    <CardContent className="p-4">
-                        <div className="grid gap-2">
-                            {temporaryDeferrals.map((deferral, index) => (
-                                <div
-                                    key={index}
-                                    className="flex items-center justify-between p-3 bg-yellow-50 dark:bg-yellow-950/30 rounded-lg border border-yellow-200 dark:border-yellow-800 hover:bg-yellow-100 dark:hover:bg-yellow-950/50 transition-colors"
-                                >
-                                    <div className="flex items-center">
-                                        <deferral.icon
-                                            className={cn(
-                                                'w-4 h-4 text-yellow-600 dark:text-yellow-400',
-                                                isRTL ? 'ml-2' : 'mr-2',
-                                            )}
-                                        />
-                                        <span className="text-foreground font-medium text-sm">
-                                            {deferral.condition}
-                                        </span>
-                                    </div>
-                                    <Badge
-                                        variant="outline"
-                                        className="bg-yellow-100 dark:bg-yellow-900/50 text-yellow-800 dark:text-yellow-200 border-yellow-300 dark:border-yellow-700 text-xs"
-                                    >
-                                        {deferral.period}
-                                    </Badge>
-                                </div>
-                            ))}
-                        </div>
-                    </CardContent>
-                </Card>
-            </div>
-
-            {/* Permanent Deferrals */}
-            <div className="mb-10">
-                <div className="text-center mb-6">
-                    <h2 className="text-2xl font-bold text-foreground mb-2 flex items-center justify-center">
-                        <XCircle
-                            className={cn(
-                                'w-6 h-6 text-red-600 dark:text-red-400',
-                                isRTL ? 'ml-2' : 'mr-2',
-                            )}
-                        />
-                        {dict.eligibility?.permanentDeferralsTitle}
-                    </h2>
-                    <p className="text-muted-foreground max-w-2xl mx-auto text-sm">
-                        {dict.eligibility?.permanentDeferralsSubtitle}
-                    </p>
-                </div>
-
-                <Alert className="border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/30 max-w-3xl mx-auto">
-                    <XCircle className="h-4 w-4 text-red-600 dark:text-red-400" />
-                    <AlertDescription className="text-red-800 dark:text-red-200">
-                        <div className="grid gap-2 mt-1">
-                            {permanentDeferrals.map((deferral, index) => (
-                                <div key={index} className="flex items-center">
-                                    <div
-                                        className={cn(
-                                            'w-2 h-2 bg-red-500 dark:bg-red-400 rounded-full',
-                                            isRTL ? 'ml-2' : 'mr-2',
-                                        )}
-                                    ></div>
-                                    <span className="font-medium text-sm">
-                                        {deferral}
-                                    </span>
-                                </div>
-                            ))}
-                        </div>
-                    </AlertDescription>
-                </Alert>
-            </div>
-
-            {/* Medical Decision Required */}
-            <div className="mb-10">
-                <div className="text-center mb-6">
-                    <h2 className="text-2xl font-bold text-foreground mb-2 flex items-center justify-center">
-                        <Stethoscope
-                            className={cn(
-                                'w-6 h-6 text-blue-600 dark:text-blue-400',
-                                isRTL ? 'ml-2' : 'mr-2',
-                            )}
-                        />
-                        {dict.eligibility?.medicalDecisionTitle}
-                    </h2>
-                    <p className="text-muted-foreground max-w-2xl mx-auto text-sm">
-                        {dict.eligibility?.medicalDecisionSubtitle}
-                    </p>
-                </div>
-
-                <Card className="border-none shadow-md max-w-4xl mx-auto bg-card">
-                    <CardContent className="p-4">
-                        <div className="grid md:grid-cols-2 gap-2">
-                            {medicalDecisionRequired.map((condition, index) => (
-                                <div
-                                    key={index}
-                                    className="flex items-center p-3 bg-blue-50 dark:bg-blue-950/30 rounded-lg border border-blue-200 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-950/50 transition-colors"
-                                >
-                                    <Stethoscope
-                                        className={cn(
-                                            'w-4 h-4 text-blue-600 dark:text-blue-400 flex-shrink-0',
-                                            isRTL ? 'ml-2' : 'mr-2',
-                                        )}
-                                    />
-                                    <span className="text-foreground font-medium text-sm">
-                                        {condition}
-                                    </span>
-                                </div>
-                            ))}
-                        </div>
-                    </CardContent>
-                </Card>
-            </div>
-
-            {/* Call to Action */}
-            <div className="text-center">
-                <Card className="border-none shadow-md bg-gradient-to-r from-brand-500 to-brand-600 dark:from-brand-700 dark:to-brand-800 text-white max-w-3xl mx-auto">
-                    <CardContent className="p-6">
-                        <CheckCircle className="w-12 h-12 mx-auto mb-4 text-white" />
-                        <h3 className="text-xl font-bold mb-3">
-                            {dict.eligibility?.callToAction?.title}
-                        </h3>
-                        <p className="text-sm mb-4 opacity-90">
-                            {dict.eligibility?.callToAction?.description}
-                        </p>
-                        <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                            <a
-                                href="/campaigns"
-                                className="bg-white text-brand-600 dark:bg-card dark:text-foreground px-6 py-2 rounded-lg font-semibold hover:bg-gray-50 dark:hover:bg-muted transition-colors text-sm"
+                <Section
+                    index={2}
+                    title={e.temporaryDeferralsTitle}
+                    subtitle={e.temporaryDeferralsSubtitle}
+                >
+                    <ul className={listClass}>
+                        {temporary.map((item, i) => (
+                            <li
+                                key={i}
+                                className="grid grid-cols-[9rem_1fr] items-baseline gap-4 px-4 py-3"
                             >
-                                {dict.eligibility?.callToAction?.findCampaigns}
-                            </a>
-                            <a
-                                href="/requests"
-                                className="border-2 border-white text-white px-6 py-2 rounded-lg font-semibold hover:bg-white hover:text-brand-600 dark:hover:bg-card dark:hover:text-foreground transition-colors text-sm"
+                                <span className="text-sm font-medium tabular-nums text-brand-700 dark:text-brand-400">
+                                    {item?.period}
+                                </span>
+                                <span className="text-sm text-foreground">
+                                    {item?.condition}
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                </Section>
+
+                <Section
+                    index={3}
+                    title={e.permanentDeferralsTitle}
+                    subtitle={e.permanentDeferralsSubtitle}
+                >
+                    <ul className="divide-y divide-brand-200/70 rounded-xl border border-brand-200/70 bg-brand-50/70 dark:divide-brand-900 dark:border-brand-900 dark:bg-brand-950/30">
+                        {permanent.map((text, i) => (
+                            <li
+                                key={i}
+                                className="flex items-center gap-3 px-4 py-3 text-sm text-foreground"
                             >
-                                {dict.eligibility?.callToAction?.urgentRequests}
-                            </a>
-                        </div>
-                    </CardContent>
-                </Card>
+                                <span
+                                    aria-hidden="true"
+                                    className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand-600 dark:bg-brand-400"
+                                />
+                                {text}
+                            </li>
+                        ))}
+                    </ul>
+                </Section>
+
+                <Section
+                    index={4}
+                    title={e.medicalDecisionTitle}
+                    subtitle={e.medicalDecisionSubtitle}
+                >
+                    <ul className="grid gap-px overflow-hidden rounded-xl border border-border/60 bg-border/60 sm:grid-cols-2 sm:[&>li:last-child:nth-child(odd)]:col-span-2">
+                        {medical.map((text, i) => (
+                            <li
+                                key={i}
+                                className="bg-card px-4 py-3 text-sm text-foreground"
+                            >
+                                {text}
+                            </li>
+                        ))}
+                    </ul>
+                </Section>
+
+                <section className="mt-14 rounded-2xl border border-brand-200/70 bg-brand-50/70 p-8 text-center dark:border-brand-900 dark:bg-brand-950/30">
+                    <h3 className="text-xl font-semibold text-foreground">
+                        {e.callToAction?.title}
+                    </h3>
+                    <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
+                        {e.callToAction?.description}
+                    </p>
+                    <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+                        <Link
+                            href="/campaigns"
+                            className="rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand-700"
+                        >
+                            {e.callToAction?.findCampaigns}
+                        </Link>
+                        <Link
+                            href="/requests"
+                            className="rounded-lg border border-brand-300 px-5 py-2.5 text-sm font-medium text-brand-700 transition-colors hover:bg-brand-100 dark:border-brand-800 dark:text-brand-300 dark:hover:bg-brand-950"
+                        >
+                            {e.callToAction?.urgentRequests}
+                        </Link>
+                    </div>
+                </section>
             </div>
-        </div>
+        </>
     );
 }

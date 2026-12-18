@@ -315,7 +315,7 @@ export default function EmailPreview() {
                                         variant="outline"
                                         size="sm"
                                         onClick={() => applyPreset(model.key)}
-                                        className="h-8 px-3 text-xs gap-1.5 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                                        className="h-8 px-3 text-xs gap-1.5 transition-colors"
                                     >
                                         <span>{model.emoji}</span>
                                         <span>{model.label}</span>

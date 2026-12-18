@@ -16,14 +16,25 @@ export default function Footer({ dict, isRTL = false }: FooterProps) {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12 mb-8 sm:mb-12">
                     {/* Column 1: Logo and Social Media */}
                     <div className="flex flex-col items-center md:items-start space-y-6">
-                        {/* Logo */}
-                        <div className="relative">
+                        {/* Logo lockup: same as the hero */}
+                        <div className="flex items-center gap-4 sm:gap-5">
                             <Image
-                                src="/hero.svg"
-                                alt="tabarro3 + Rotaract Les Merinides + Collectif Don de Sang"
-                                width={500}
-                                height={500}
-                                className="w-auto h-24 sm:h-28 lg:h-36 mx-auto md:mx-0 dark:brightness-90"
+                                src="/logo-white.svg"
+                                alt="tabarro3"
+                                width={112}
+                                height={112}
+                                className="h-20 w-20 sm:h-24 sm:w-24"
+                            />
+                            <span
+                                aria-hidden="true"
+                                className="h-12 w-px bg-white/40"
+                            />
+                            <Image
+                                src="/rotary-agadir-doyen.png"
+                                alt="Rotary Club Agadir Doyen"
+                                width={198}
+                                height={62}
+                                className="h-10 w-auto sm:h-12 brightness-0 invert"
                             />
                         </div>
 
@@ -39,7 +50,7 @@ export default function Footer({ dict, isRTL = false }: FooterProps) {
                                     kind="mail"
                                     href="mailto:dondesang.ma@gmail.com"
                                     size={6}
-                                    className="text-white dark:text-foreground hover:text-[#EA4335] transition-all duration-300 hover:scale-110"
+                                    className="text-white dark:text-foreground hover:text-[#EA4335] transition-colors duration-200"
                                 />
                             </div>
                             <div className="p-2 rounded-full hover:bg-muted/50 transition-colors">
@@ -47,7 +58,7 @@ export default function Footer({ dict, isRTL = false }: FooterProps) {
                                     kind="facebook"
                                     href="https://www.facebook.com/tabarro3maroc/"
                                     size={6}
-                                    className="text-white dark:text-foreground hover:text-[#4267B2] transition-all duration-300 hover:scale-110"
+                                    className="text-white dark:text-foreground hover:text-[#4267B2] transition-colors duration-200"
                                 />
                             </div>
                             <div className="p-2 rounded-full hover:bg-muted/50 transition-colors">
@@ -55,7 +66,7 @@ export default function Footer({ dict, isRTL = false }: FooterProps) {
                                     kind="instagram"
                                     href="https://www.instagram.com/tabarro3_ma/"
                                     size={6}
-                                    className="text-white dark:text-foreground hover:text-[#E1306C] transition-all duration-300 hover:scale-110"
+                                    className="text-white dark:text-foreground hover:text-[#E1306C] transition-colors duration-200"
                                 />
                             </div>
                             <div className="p-2 rounded-full hover:bg-muted/50 transition-colors">
@@ -63,7 +74,7 @@ export default function Footer({ dict, isRTL = false }: FooterProps) {
                                     kind="twitter"
                                     href="https://x.com/tabarro3_ma"
                                     size={6}
-                                    className="text-white dark:text-foreground hover:text-[#1DA1F2] transition-all duration-300 hover:scale-110"
+                                    className="text-white dark:text-foreground hover:text-[#1DA1F2] transition-colors duration-200"
                                 />
                             </div>
                         </div>
@@ -138,7 +149,7 @@ export default function Footer({ dict, isRTL = false }: FooterProps) {
                             className="order-1 sm:order-2 inline-flex items-center gap-1.5 text-white/70 hover:text-white dark:text-muted-foreground dark:hover:text-foreground transition-colors duration-300 text-sm font-medium group dark:px-2 dark:py-1 dark:rounded dark:hover:bg-muted/30"
                         >
                             <svg
-                                className="w-4 h-4 group-hover:scale-110 transition-transform duration-300"
+                                className="w-4 h-4 transition-colors duration-200"
                                 fill="currentColor"
                                 viewBox="0 0 24 24"
                                 aria-hidden="true"

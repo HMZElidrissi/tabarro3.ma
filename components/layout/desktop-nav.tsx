@@ -164,7 +164,7 @@ export function DesktopNav({ dict, initialLocale }: DesktopNavProps) {
                         <Button
                             variant="outline"
                             size="sm"
-                            className="text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-muted-foreground dark:hover:text-foreground dark:hover:bg-muted/50 transition-colors duration-200 focus-visible:ring-0"
+                            className="dark:text-muted-foreground dark:hover:text-foreground dark:hover:bg-muted/50 transition-colors duration-200 focus-visible:ring-0"
                         >
                             <Globe className="h-4 w-4 flex-shrink-0" />
                             <span className="font-medium leading-none">
@@ -254,7 +254,7 @@ export function DesktopNav({ dict, initialLocale }: DesktopNavProps) {
                             asChild
                             variant="ghost"
                             size="sm"
-                            className="text-gray-700 hover:text-gray-900 hover:bg-gray-100 dark:text-muted-foreground dark:hover:text-foreground dark:hover:bg-muted/50 transition-colors duration-200 px-3 py-2 text-sm font-medium"
+                            className="dark:text-muted-foreground dark:hover:text-foreground dark:hover:bg-muted/50 transition-colors duration-200 px-3 py-2 text-sm font-medium"
                         >
                             <Link
                                 href="/sign-in"

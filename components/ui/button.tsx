@@ -5,26 +5,25 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 const buttonVariants = cva(
-    'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
+    'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
     {
         variants: {
             variant: {
-                default:
-                    'bg-primary text-primary-foreground shadow hover:bg-primary/90',
-                brand: 'bg-brand-600 text-white shadow hover:bg-brand-600/90',
-                destructive:
-                    'bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90',
+                // Primary action: one brand red, light and dark.
+                default: 'bg-brand-600 text-white hover:bg-brand-700',
+                brand: 'bg-brand-600 text-white hover:bg-brand-700',
+                destructive: 'bg-red-700 text-white hover:bg-red-800',
                 outline:
-                    'border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground',
+                    'border border-border bg-background hover:bg-accent hover:text-accent-foreground',
                 secondary:
-                    'bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80',
+                    'bg-secondary text-secondary-foreground hover:bg-secondary/80',
                 ghost: 'hover:bg-accent hover:text-accent-foreground',
-                link: 'text-primary underline-offset-4 hover:underline',
+                link: 'text-brand-700 underline-offset-4 hover:underline dark:text-brand-400',
             },
             size: {
                 default: 'h-9 px-4 py-2',
-                sm: 'h-8 rounded-md px-3 text-xs',
-                lg: 'h-10 rounded-md px-8',
+                sm: 'h-8 px-3 text-xs',
+                lg: 'h-11 px-6',
                 icon: 'h-9 w-9',
             },
         },
@@ -55,16 +54,13 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 );
 Button.displayName = 'Button';
 
-const Button2: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement>> = ({
-    type = 'submit',
-    className = '',
-    ...props
-}) => (
-    <button
-        type={type}
-        className={`${className} inline-flex items-center px-4 py-2 bg-brand-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-brand-700 active:bg-brand-800 focus:outline-none focus:border-brand-900 focus:ring ring-brand-300 disabled:opacity-25 transition ease-in-out duration-150`}
-        {...props}
-    />
-);
+/** Legacy form button: same look as <Button>, submits by default. */
+const Button2 = React.forwardRef<
+    HTMLButtonElement,
+    React.ButtonHTMLAttributes<HTMLButtonElement>
+>(({ type = 'submit', ...props }, ref) => (
+    <Button ref={ref} type={type} {...props} />
+));
+Button2.displayName = 'Button2';
 
 export { Button, buttonVariants, Button2 };

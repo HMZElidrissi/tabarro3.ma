@@ -207,7 +207,6 @@ export function ParticipantFilters() {
                         <Button
                             variant="ghost"
                             onClick={() => router.push(pathname)}
-                            className="text-red-500 hover:text-red-600 hover:bg-red-50"
                         >
                             <X className="w-4 h-4 mr-2" />
                             Clear Filters

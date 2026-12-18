@@ -448,7 +448,7 @@ export function RequestForm({
                             variant="default"
                             type="submit"
                             disabled={pending}
-                            className="bg-brand-600 hover:bg-brand-700 text-white border-0 sm:min-w-[160px]"
+                            className="border-0 sm:min-w-[160px]"
                         >
                             {pending ? (
                                 <>

@@ -23,6 +23,7 @@ interface CampaignsListProps {
     userId?: string;
     dict: any;
     isRTL?: boolean;
+    lang?: string;
     totalPages: number;
     currentPage: number;
     total: number;
@@ -34,6 +35,7 @@ export default function CampaignsList({
     userId,
     dict,
     isRTL,
+    lang,
     totalPages,
 }: CampaignsListProps) {
     const router = useRouter();
@@ -213,9 +215,9 @@ export default function CampaignsList({
                                     <Button
                                         variant="ghost"
                                         onClick={handleResetFilters}
-                                        className="text-red-500 hover:text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:text-red-500 dark:hover:bg-red-900/20 w-full"
+                                        className="w-full"
                                     >
-                                        <X className="w-4 h-4 mr-2" />
+                                        <X className="me-2 h-4 w-4" />
                                         {dict.Reset_Filters ||
                                             dict.Clear_Filters ||
                                             'Clear Filters'}
@@ -252,8 +254,11 @@ export default function CampaignsList({
                         <>
                             {ongoingCampaigns.length > 0 && (
                                 <div className="space-y-6">
-                                    <h2 className="text-2xl font-semibold text-foreground">
+                                    <h2 className="flex items-baseline gap-2 text-xl font-semibold text-foreground">
                                         {dict.Ongoing_Campaigns}
+                                        <span className="text-sm font-normal tabular-nums text-muted-foreground">
+                                            {ongoingCampaigns.length}
+                                        </span>
                                     </h2>
                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                                         {ongoingCampaigns.map(campaign => (
@@ -263,6 +268,7 @@ export default function CampaignsList({
                                                 authenticated={authenticated}
                                                 userId={userId}
                                                 dict={dict}
+                                                lang={lang}
                                             />
                                         ))}
                                     </div>
@@ -270,8 +276,11 @@ export default function CampaignsList({
                             )}
                             {upcomingCampaigns.length > 0 && (
                                 <div className="space-y-6">
-                                    <h2 className="text-2xl font-semibold text-foreground">
+                                    <h2 className="flex items-baseline gap-2 text-xl font-semibold text-foreground">
                                         {dict.Upcoming_Campaigns}
+                                        <span className="text-sm font-normal tabular-nums text-muted-foreground">
+                                            {upcomingCampaigns.length}
+                                        </span>
                                     </h2>
                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                                         {upcomingCampaigns.map(campaign => (
@@ -281,6 +290,7 @@ export default function CampaignsList({
                                                 authenticated={authenticated}
                                                 userId={userId}
                                                 dict={dict}
+                                                lang={lang}
                                             />
                                         ))}
                                     </div>
@@ -288,8 +298,11 @@ export default function CampaignsList({
                             )}
                             {pastCampaigns.length > 0 && (
                                 <div className="space-y-6">
-                                    <h2 className="text-2xl font-semibold text-foreground">
+                                    <h2 className="flex items-baseline gap-2 text-xl font-semibold text-foreground">
                                         {dict.Past_Campaigns}
+                                        <span className="text-sm font-normal tabular-nums text-muted-foreground">
+                                            {pastCampaigns.length}
+                                        </span>
                                     </h2>
                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                                         {pastCampaigns.map(campaign => (
@@ -299,6 +312,7 @@ export default function CampaignsList({
                                                 authenticated={authenticated}
                                                 userId={userId}
                                                 dict={dict}
+                                                lang={lang}
                                                 passed={true}
                                             />
                                         ))}

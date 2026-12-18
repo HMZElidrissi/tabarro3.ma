@@ -214,7 +214,7 @@ const BloodCentersMap = ({ dict }: { dict: any }) => {
     return (
         <div className="py-16 bg-background">
             <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
-                <h2 className="text-3xl font-bold text-center bg-clip-text text-transparent bg-gradient-to-r from-brand-600 to-brand-400 dark:from-brand-400 dark:to-brand-300 mb-8">
+                <h2 className="text-3xl font-semibold text-center text-foreground mb-8">
                     {dict?.map.title || 'Blood Donation Centers'}
                 </h2>
 
@@ -232,7 +232,6 @@ const BloodCentersMap = ({ dict }: { dict: any }) => {
                 </div>
 
                 <Card className="relative overflow-hidden border">
-                    <div className="absolute -inset-1 bg-gradient-to-r from-brand-100 via-brand-200 to-brand-100 dark:from-brand-900 dark:via-brand-800 dark:to-brand-900 rounded-lg blur opacity-20" />
                     <div
                         id="map"
                         className="relative w-full h-96 md:h-[600px] rounded-lg z-10"

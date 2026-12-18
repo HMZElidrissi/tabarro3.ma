@@ -190,7 +190,7 @@ function UrgencyCard({
                             <Button
                                 size="sm"
                                 variant="default"
-                                className="w-full text-xs font-bold bg-gradient-to-r from-brand-600 to-brand-700 hover:from-brand-700 hover:to-brand-800 text-white border-0 shadow-sm"
+                                className="w-full text-xs font-bold bg-gradient-to-r from-brand-600 to-brand-700 hover:from-brand-700 hover:to-brand-800 border-0 shadow-sm"
                             >
                                 <Phone className="h-3.5 w-3.5 mr-1.5" />
                                 {dict.profile.helpNow}
@@ -398,7 +398,7 @@ export function ProfileUrgencyFeed({
                         </div>
                         <Button
                             size="sm"
-                            className="gap-1.5 font-bold bg-brand-600 hover:bg-brand-700 text-white border-0"
+                            className="gap-1.5 font-bold border-0"
                             onClick={() => {
                                 setRequestSheetMode('new');
                                 setRequestToEdit(null);

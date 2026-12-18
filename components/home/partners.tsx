@@ -42,9 +42,9 @@ export default function Partners({ dict }: { dict: any }) {
     ];
 
     return (
-        <section className="section-band py-12 md:py-16">
+        <section className="section-band py-16 md:py-20">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-                <h2 className="font-display text-3xl font-bold text-foreground sm:text-4xl bg-clip-text bg-gradient-to-r from-brand-600 to-brand-400 dark:from-brand-400 dark:to-brand-300 tracking-tight">
+                <h2 className="font-display text-3xl font-semibold text-foreground sm:text-4xl  tracking-tight">
                     {dict.partners}
                 </h2>
 

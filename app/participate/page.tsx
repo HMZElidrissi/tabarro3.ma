@@ -4,11 +4,10 @@ import { getUser } from '@/auth/session';
 import { ParticipateForm } from '@/components/campaigns/participate-form';
 import { Metadata } from 'next';
 import { Campaign } from '@/types/campaign';
-import { MapPin, Calendar, Building2, User, Phone, Clock } from 'lucide-react';
+import { MapPin, Calendar, Building2, User, Phone } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+import { StatusDot } from '@/components/custom/status-dot';
 import { format } from 'date-fns';
-import { cn } from '@/lib/utils';
 import { getDictionary, getLocale } from '@/i18n/get-dictionary';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -62,28 +61,11 @@ export default async function ParticipatePage({
         new Date(campaign.startTime) <= new Date() &&
         new Date(campaign.endTime) >= new Date();
 
-    const getStatusBadge = () => {
-        if (isOngoing) {
-            return {
-                text: dict.Ongoing,
-                className:
-                    'bg-green-100 text-green-700 border-green-200 dark:bg-green-900/50 dark:text-green-400 dark:border-green-800',
-            };
-        }
-        if (isUpcoming) {
-            return {
-                text: dict.Upcoming,
-                className:
-                    'bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-900/50 dark:text-blue-400 dark:border-blue-800',
-            };
-        }
-        return {
-            text: dict.Past,
-            className: 'bg-muted text-muted-foreground border-border',
-        };
-    };
-
-    const statusBadge = getStatusBadge();
+    const status = isOngoing
+        ? { tone: 'live' as const, text: dict.Ongoing }
+        : isUpcoming
+          ? { tone: 'upcoming' as const, text: dict.Upcoming }
+          : { tone: 'closed' as const, text: dict.Past };
 
     return (
         <div className="flex items-center justify-center p-4">
@@ -105,20 +87,13 @@ export default async function ParticipatePage({
                     </p>
                 </div> */}
 
-                <Card className="group h-full flex flex-col transition-all duration-200 hover:shadow-lg hover:-translate-y-1 border-0 shadow-sm bg-card/50 backdrop-blur-sm">
+                <Card className="group h-full flex flex-col border border-border/60 bg-card">
                     <CardContent className="flex-1 p-2">
                         {/* Header with status badge */}
                         <div className="flex items-start justify-between mb-4 gap-2">
-                            <Badge
-                                variant="outline"
-                                className={cn(
-                                    'text-xs font-medium px-2 py-1 shrink-0',
-                                    statusBadge.className,
-                                )}
-                            >
-                                <Clock className="w-3 h-3 me-1" />
-                                {statusBadge.text}
-                            </Badge>
+                            <StatusDot tone={status.tone}>
+                                {status.text}
+                            </StatusDot>
                         </div>
 
                         {/* Campaign Title */}

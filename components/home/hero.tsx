@@ -61,7 +61,7 @@ export default function HeroComponent({ dict, isRTL }: HeroComponentProps) {
     const handlePrev = isRTL ? nextSlide : prevSlide;
 
     return (
-        <div className="relative overflow-hidden bg-gradient-to-b from-brand-700 via-brand-800 to-brand-900 dark:from-brand-900 dark:via-brand-950 dark:to-background py-14 md:py-20 noise-overlay">
+        <div className="relative overflow-hidden bg-gradient-to-b from-brand-700 via-brand-800 to-brand-900 dark:from-brand-900 dark:via-brand-950 dark:to-background py-14 md:py-20">
             <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
                 <div className="grid lg:grid-cols-2 gap-10 lg:gap-12 items-center">
                     {/* Left Content Section */}
@@ -73,7 +73,7 @@ export default function HeroComponent({ dict, isRTL }: HeroComponentProps) {
                                 width={140}
                                 height={140}
                                 priority
-                                className="h-24 w-24 md:h-28 md:w-28 drop-shadow-lg"
+                                className="h-24 w-24 md:h-28 md:w-28"
                             />
                             <span
                                 aria-hidden="true"
@@ -86,11 +86,11 @@ export default function HeroComponent({ dict, isRTL }: HeroComponentProps) {
                                 width={198}
                                 height={62}
                                 priority
-                                className="h-12 w-auto md:h-14 brightness-0 invert drop-shadow-lg"
+                                className="h-12 w-auto md:h-14 brightness-0 invert"
                             />
                         </div>
 
-                        <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-extrabold leading-[1.15] tracking-tight">
+                        <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold leading-[1.15] tracking-tight">
                             {dict.hero_title}
                         </h1>
 
@@ -199,10 +199,7 @@ export default function HeroComponent({ dict, isRTL }: HeroComponentProps) {
             </div>
 
             {/* Decorative Elements */}
-            <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
-                <div className="absolute -top-1/2 -right-1/2 w-full h-full bg-gradient-radial from-brand-500/25 to-transparent opacity-60 dark:opacity-35" />
-                <div className="absolute -bottom-1/2 -left-1/2 w-full h-full bg-gradient-radial from-brand-500/20 to-transparent opacity-50 dark:opacity-25" />
-            </div>
+            <div className="absolute inset-0 overflow-hidden pointer-events-none z-0"></div>
         </div>
     );
 }
