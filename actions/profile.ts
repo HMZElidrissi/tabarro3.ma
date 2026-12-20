@@ -86,6 +86,11 @@ export const updateProfile = validatedActionWithUser(
 );
 
 export const getProfile = async (userId: string) => {
+    // Exported server actions are callable by anyone: only the owner or an admin.
+    const caller = await getUser();
+    if (!caller || (caller.id !== userId && caller.role !== 'ADMIN')) {
+        throw new Error('Not authorized');
+    }
     const select: any = {
         id: true,
         name: true,

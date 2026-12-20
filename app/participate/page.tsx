@@ -1,4 +1,4 @@
-import { getCampaign } from '@/actions/campaign';
+import { getPublicCampaign } from '@/actions/campaign';
 import { notFound, redirect } from 'next/navigation';
 import { getUser } from '@/auth/session';
 import { ParticipateForm } from '@/components/campaigns/participate-form';
@@ -41,7 +41,7 @@ export default async function ParticipatePage({
         notFound();
     }
 
-    const campaignData = await getCampaign(campaignIdNum);
+    const campaignData = await getPublicCampaign(campaignIdNum);
     if (campaignData === null) {
         notFound();
     }

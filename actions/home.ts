@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { revalidatePath } from 'next/cache';
 import { maskContactsInText } from '@/lib/privacy';
 import { BloodGroup } from '@/types/enums';
+import { getUser } from '@/auth/session';
 import type { PublicBloodRequest } from '@/types/blood-request';
 
 export async function getBloodRequests(page: number = 1, limit: number = 9) {
@@ -172,13 +173,16 @@ export async function getCampaigns(
 
 export async function participateInCampaign(
     campaignId: number,
-    userId: string,
+    _userId?: string,
 ) {
+    // The participant is always the signed-in caller, never a client-supplied id.
+    const user = await getUser();
+    if (!user) throw new Error('Not authorized');
     try {
         await prisma.campaignParticipant.create({
             data: {
                 campaignId: campaignId,
-                userId: userId,
+                userId: user.id,
             },
         });
 

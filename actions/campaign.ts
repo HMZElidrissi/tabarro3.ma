@@ -162,6 +162,14 @@ export async function getCampaigns({
 }
 
 export const getCampaign = async (id: number) => {
+    // Includes participants' contact details and the organizer's email: staff only.
+    const caller = await getUser();
+    if (
+        !caller ||
+        (caller.role !== Role.ADMIN && caller.role !== Role.ORGANIZATION)
+    ) {
+        throw new Error('Not authorized');
+    }
     const campaign = await prisma.campaign.findUnique({
         where: { id },
         include: {
@@ -200,7 +208,32 @@ export const getCampaign = async (id: number) => {
         return null;
     }
 
+    if (
+        caller.role === Role.ORGANIZATION &&
+        campaign.organizationId !== caller.id
+    ) {
+        throw new Error('Not authorized');
+    }
+
     return campaign;
+};
+
+/** Public campaign details for the sign-up page: no personal data. */
+export const getPublicCampaign = async (id: number) => {
+    return prisma.campaign.findUnique({
+        where: { id },
+        select: {
+            id: true,
+            name: true,
+            description: true,
+            location: true,
+            startTime: true,
+            endTime: true,
+            cityId: true,
+            organization: { select: { name: true, phone: true } },
+            city: { select: { id: true, name: true, regionId: true } },
+        },
+    });
 };
 
 export const createCampaign = validatedActionWithUser(
