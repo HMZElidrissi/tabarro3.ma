@@ -1,5 +1,10 @@
+const { version } = require('./package.json');
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+    // Inlined at build time, so it is correct under `node server.js` too
+    // (npm_package_version is only set when started through npm/pnpm).
+    env: { APP_VERSION: version },
     serverExternalPackages: ['@takumi-rs/image-response'],
     trailingSlash: false,
     output: 'standalone',

@@ -10,15 +10,16 @@ export async function GET() {
             status: 'healthy',
             timestamp: new Date().toISOString(),
             database: 'connected',
-            version: process.env.npm_package_version || '2.0.0',
+            version: process.env.APP_VERSION,
         });
     } catch (error) {
+        // Log details server-side only; the response is public.
+        console.error('Health check failed:', error);
         return NextResponse.json(
             {
                 status: 'unhealthy',
                 timestamp: new Date().toISOString(),
                 database: 'disconnected',
-                error: error instanceof Error ? error.message : 'Unknown error',
             },
             { status: 500 },
         );
