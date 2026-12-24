@@ -1,6 +1,7 @@
 'use server';
 
 import { prisma } from '@/lib/prisma';
+import { findUsersByEmail } from '@/lib/users';
 import { validatedAction } from '@/auth/middleware';
 import { z } from 'zod';
 import { verifyUnsubscribeToken } from '@/lib/unsubscribe';
@@ -35,17 +36,16 @@ export const submitUnsubscribe = validatedAction(
 
         const { email, type } = payload;
 
-        const user = await prisma.user.findUnique({
-            where: { email },
-            select: { id: true },
-        });
+        const users = await findUsersByEmail(email);
+        const user = users[0];
 
         const reason = data.reason || '';
 
         await prisma.$transaction(async tx => {
             if (user) {
-                await tx.user.update({
-                    where: { id: user.id },
+                // Opt out every account on this address.
+                await tx.user.updateMany({
+                    where: { id: { in: users.map(u => u.id) } },
                     data:
                         type === 'CAMPAIGN_DIGEST'
                             ? { receiveCampaignDigests: false }

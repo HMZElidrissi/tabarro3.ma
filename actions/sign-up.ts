@@ -3,6 +3,8 @@
 import { z } from 'zod';
 import { validatedAction } from '@/auth/middleware';
 import { prisma } from '@/lib/prisma';
+import { emailSchema } from '@/lib/email';
+import { findUserByEmail, isDuplicateEmailError } from '@/lib/users';
 import { hashPassword } from '@/auth/session';
 import { getClientInfo } from '@/lib/ip';
 import {
@@ -20,7 +22,7 @@ import { REGIONS_AND_CITIES } from '@/config/locations';
 const NOTIFICATION_LANGUAGES = ['fr', 'en', 'ar'] as const;
 
 const signUpSchema = z.object({
-    email: z.string().email().min(3).max(255),
+    email: emailSchema,
     password: z.string().min(8).max(100),
     confirmPassword: z.string().min(8).max(100),
     name: z.string().max(100),
@@ -76,9 +78,7 @@ export const signUp = validatedAction(signUpSchema, async (data, formData) => {
         };
     }
 
-    const existingUser = await prisma.user.findUnique({
-        where: { email },
-    });
+    const existingUser = await findUserByEmail(email);
 
     if (existingUser) {
         return {
@@ -92,17 +92,27 @@ export const signUp = validatedAction(signUpSchema, async (data, formData) => {
     const clientInfo = await getClientInfo();
     const ipAddress = clientInfo?.basic?.ip || 'Unknown';
 
-    const user = await prisma.user.create({
-        data: {
-            email,
-            passwordHash,
-            name,
-            phone: phone ? normalizeMoroccanPhone(phone) : phone,
-            bloodGroup,
-            cityId,
-            notificationLanguage: notificationLanguage ?? 'ar',
-        },
-    });
+    let user;
+    try {
+        user = await prisma.user.create({
+            data: {
+                email,
+                passwordHash,
+                name,
+                phone: phone ? normalizeMoroccanPhone(phone) : phone,
+                bloodGroup,
+                cityId,
+                notificationLanguage: notificationLanguage ?? 'ar',
+            },
+        });
+    } catch (error) {
+        // Someone else registered this address since the check above.
+        if (!isDuplicateEmailError(error)) throw error;
+        return {
+            error: dict.signUp.userAlreadyExists,
+            ...getSafeSignUpPayload(data),
+        };
+    }
 
     const token = nanoid(32);
     const expiresAt = new Date();

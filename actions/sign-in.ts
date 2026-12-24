@@ -3,6 +3,8 @@
 import { z } from 'zod';
 import { validatedAction } from '@/auth/middleware';
 import { prisma } from '@/lib/prisma';
+import { emailSchema } from '@/lib/email';
+import { findUsersByEmail } from '@/lib/users';
 import { comparePasswords, setSession } from '@/auth/session';
 import { getClientInfo } from '@/lib/ip';
 import { logActivity } from '@/lib/utils';
@@ -11,7 +13,7 @@ import { redirect } from 'next/navigation';
 import { getDictionary } from '@/i18n/get-dictionary';
 
 const signInSchema = z.object({
-    email: z.string().email().min(3).max(255),
+    email: emailSchema,
     password: z.string().min(8).max(100),
 });
 
@@ -19,24 +21,18 @@ export const signIn = validatedAction(signInSchema, async data => {
     const { email, password } = data;
     const dict = await getDictionary();
 
-    // Look up user in a case-insensitive way to avoid email casing issues
-    const user = await prisma.user.findFirst({
-        where: {
-            email: {
-                equals: email,
-                mode: 'insensitive',
-            },
-            deletedAt: null,
-        },
-    });
-
-    if (!user) {
-        return { error: dict.signIn.invalidCredentials };
+    // Older data can hold the same address twice with different casing, so
+    // the password decides which account is meant.
+    let user;
+    for (const candidate of await findUsersByEmail(email)) {
+        if (candidate.deletedAt) continue;
+        if (await comparePasswords(password, candidate.passwordHash)) {
+            user = candidate;
+            break;
+        }
     }
 
-    const isPasswordValid = await comparePasswords(password, user.passwordHash);
-
-    if (!isPasswordValid) {
+    if (!user) {
         return { error: dict.signIn.invalidCredentials };
     }
 

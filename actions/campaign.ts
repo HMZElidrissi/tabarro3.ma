@@ -1,6 +1,8 @@
 'use server';
 
 import { prisma } from '@/lib/prisma';
+import { emailSchema } from '@/lib/email';
+import { findUserByEmail } from '@/lib/users';
 import {
     validatedActionWithUser,
     validatedAction,
@@ -423,7 +425,7 @@ export const deleteCampaign = validatedActionWithUser(
 const quickParticipateSchema = z.object({
     campaignId: z.coerce.number().int().positive(),
     name: z.string().trim().min(1).max(100),
-    email: z.string().trim().toLowerCase().email().max(255),
+    email: emailSchema,
     phone: z.string().trim().refine(isValidMoroccanPhone, {
         message: 'Invalid Moroccan phone number',
     }),
@@ -480,7 +482,7 @@ export const quickParticipate = validatedAction(
                 return { error: 'This campaign has ended' };
             }
 
-            let user = await prisma.user.findUnique({ where: { email } });
+            let user = await findUserByEmail(email);
 
             if (!user) {
                 // The password is random and never shown: nobody can sign in to
