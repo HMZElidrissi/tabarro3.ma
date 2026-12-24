@@ -1,17 +1,6 @@
-import { TweetCard } from '@/components/custom/tweet-card';
+import { MagicTweet } from '@/components/custom/tweet-card';
 import Marquee from '@/components/custom/marquee';
-
-const tweetIds = [
-    '1890151149543825712',
-    // '1889857144721383926',
-    '1889763723138552006',
-    '1889726285796008182',
-    // '1889733420537774501',
-    '1890073924878336496',
-    '1889767839239745672',
-    '1846585776449990900',
-    '1846147219079999708',
-];
+import { savedTweets } from '@/config/tweets';
 
 interface TweetMarqueeProps {
     dict: any;
@@ -29,12 +18,18 @@ export default function TweetMarquee({ dict }: TweetMarqueeProps) {
 
             <div className="mt-10">
                 <Marquee reverse pauseOnHover className="[--duration:60s]">
-                    {tweetIds
+                    {savedTweets
                         .slice()
                         .reverse()
-                        .map(id => (
-                            <div key={`reverse-${id}`} className="mx-2">
-                                <TweetCard id={id} className="shadow-lg w-80" />
+                        .map(tweet => (
+                            <div
+                                key={`reverse-${tweet.id_str}`}
+                                className="mx-2"
+                            >
+                                <MagicTweet
+                                    tweet={tweet}
+                                    className="shadow-lg w-80"
+                                />
                             </div>
                         ))}
                 </Marquee>

@@ -57,10 +57,10 @@ export async function sendCustomEmail(emailData: EmailData) {
     try {
         // Check if user is authenticated and has permission
         const user = await getUser();
-        if (!user || (user.role !== 'ADMIN' && user.role !== 'ORGANIZATION')) {
+        if (!user || user.role !== 'ADMIN') {
             return {
                 success: false,
-                error: 'Non autorisé. Seuls les administrateurs et organisations peuvent envoyer des emails.',
+                error: 'Non autorisé. Seuls les administrateurs peuvent envoyer des emails.',
             };
         }
 
@@ -170,7 +170,7 @@ const SAMPLE_CAMPAIGNS = [
 
 export async function getRegionsForDigest() {
     const user = await getUser();
-    if (!user || (user.role !== 'ADMIN' && user.role !== 'ORGANIZATION')) {
+    if (!user || user.role !== 'ADMIN') {
         return { error: 'Non autorisé', regions: [] };
     }
     return {
@@ -183,7 +183,7 @@ export async function getDigestTestData(
     useRealData: boolean,
 ) {
     const user = await getUser();
-    if (!user || (user.role !== 'ADMIN' && user.role !== 'ORGANIZATION')) {
+    if (!user || user.role !== 'ADMIN') {
         return { error: 'Non autorisé', regionName: null, campaigns: [] };
     }
 
@@ -241,7 +241,7 @@ export async function getDigestPreviewHtml(
     locale?: string | null,
 ) {
     const user = await getUser();
-    if (!user || (user.role !== 'ADMIN' && user.role !== 'ORGANIZATION')) {
+    if (!user || user.role !== 'ADMIN') {
         return { error: 'Non autorisé', html: null };
     }
 
@@ -284,10 +284,10 @@ export async function sendTestDigestEmail(
 ) {
     try {
         const user = await getUser();
-        if (!user || (user.role !== 'ADMIN' && user.role !== 'ORGANIZATION')) {
+        if (!user || user.role !== 'ADMIN') {
             return {
                 success: false,
-                error: 'Non autorisé. Seuls les administrateurs et organisations peuvent envoyer des emails de test.',
+                error: 'Non autorisé. Seuls les administrateurs peuvent envoyer des emails de test.',
             };
         }
 
@@ -393,7 +393,7 @@ export async function getBloodRequestsForTest(): Promise<{
     requests: BloodRequestTestItem[];
 }> {
     const user = await getUser();
-    if (!user || (user.role !== 'ADMIN' && user.role !== 'ORGANIZATION')) {
+    if (!user || user.role !== 'ADMIN') {
         return { error: 'Non autorisé', requests: [] };
     }
     const requests = await prisma.bloodRequest.findMany({
@@ -419,7 +419,7 @@ export async function getBloodRequestPreviewHtml(
     locale?: string | null,
 ) {
     const user = await getUser();
-    if (!user || (user.role !== 'ADMIN' && user.role !== 'ORGANIZATION')) {
+    if (!user || user.role !== 'ADMIN') {
         return { error: 'Non autorisé', html: null };
     }
 
@@ -472,10 +472,10 @@ export async function sendTestBloodRequestEmail(
 ) {
     try {
         const user = await getUser();
-        if (!user || (user.role !== 'ADMIN' && user.role !== 'ORGANIZATION')) {
+        if (!user || user.role !== 'ADMIN') {
             return {
                 success: false,
-                error: 'Non autorisé. Seuls les administrateurs et organisations peuvent envoyer des emails de test.',
+                error: 'Non autorisé. Seuls les administrateurs peuvent envoyer des emails de test.',
             };
         }
         if (!recipientEmail?.trim()) {

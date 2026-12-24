@@ -1,5 +1,4 @@
-import { Suspense } from 'react';
-import { enrichTweet, type EnrichedTweet, type TweetProps } from 'react-tweet';
+import { enrichTweet, type EnrichedTweet } from 'react-tweet';
 
 /** Extended type to account for the `card` field that the Twitter/X API returns
  *  at runtime but is not yet reflected in react-tweet's EnrichedTweet typings. */
@@ -14,7 +13,7 @@ type EnrichedTweetWithCard = EnrichedTweet & {
         };
     };
 };
-import { getTweet, type Tweet, type QuotedTweet } from 'react-tweet/api';
+import type { Tweet, QuotedTweet } from 'react-tweet/api';
 
 import { cn } from '@/lib/utils';
 
@@ -61,53 +60,6 @@ export const truncate = (str: string | null, length: number) => {
     if (!str || str.length <= length) return str;
     return `${str.slice(0, length - 3)}...`;
 };
-
-const Skeleton = ({
-    className,
-    ...props
-}: React.HTMLAttributes<HTMLDivElement>) => (
-    <div className={cn('rounded-md bg-primary/10', className)} {...props} />
-);
-
-export const TweetSkeleton = ({
-    className,
-    ...props
-}: {
-    className?: string;
-    [key: string]: unknown;
-}) => (
-    <div
-        className={cn(
-            'flex size-full max-h-max min-w-72 flex-col gap-2 rounded-xl border p-4',
-            className,
-        )}
-        {...props}
-    >
-        <div className="flex flex-row gap-2">
-            <Skeleton className="size-10 shrink-0 rounded-full" />
-            <Skeleton className="h-10 w-full" />
-        </div>
-        <Skeleton className="h-20 w-full" />
-    </div>
-);
-
-export const TweetNotFound = ({
-    className,
-    ...props
-}: {
-    className?: string;
-    [key: string]: unknown;
-}) => (
-    <div
-        className={cn(
-            'flex size-full flex-col items-center justify-center gap-2 rounded-xl border p-4',
-            className,
-        )}
-        {...props}
-    >
-        <h3 className="text-sm text-muted-foreground">Tweet not found</h3>
-    </div>
-);
 
 export const TweetHeader = ({ tweet }: { tweet: EnrichedTweet }) => (
     <div className="flex flex-row items-start justify-between tracking-normal">
@@ -160,7 +112,10 @@ export const TweetHeader = ({ tweet }: { tweet: EnrichedTweet }) => (
 );
 
 export const TweetBody = ({ tweet }: { tweet: EnrichedTweet }) => (
-    <div className="text-[15px] leading-relaxed tracking-normal wrap-break-word">
+    <div
+        dir={tweet.lang === 'ar' ? 'rtl' : undefined}
+        className="text-[15px] leading-relaxed tracking-normal wrap-break-word"
+    >
         {tweet.entities.map((entity, idx) => {
             switch (entity.type) {
                 case 'url':
@@ -173,6 +128,9 @@ export const TweetBody = ({ tweet }: { tweet: EnrichedTweet }) => (
                             href={entity.href}
                             target="_blank"
                             rel="noopener noreferrer"
+                            // Isolate so a Latin @handle keeps its @ in front
+                            // inside right-to-left text.
+                            dir="auto"
                             className="text-[15px] font-normal text-muted-foreground transition-colors hover:text-foreground"
                         >
                             <span>{entity.text}</span>
@@ -275,49 +233,23 @@ export const MagicTweet = ({
     return (
         <div
             className={cn(
-                'relative flex h-fit w-full max-w-lg flex-col gap-4 overflow-hidden rounded-xl border bg-card p-5',
+                'relative flex h-fit w-full max-w-lg flex-col gap-4 overflow-hidden rounded-xl border bg-card p-5 transition-colors hover:border-foreground/20',
+                // Links inside the card stay clickable above the card-wide link.
+                '[&_a]:relative [&_a]:z-20',
                 className,
             )}
             {...props}
         >
+            <a
+                href={enrichedTweet.url}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`Open the post by ${enrichedTweet.user.name} on X`}
+                className="!absolute inset-0 z-10"
+            />
             <TweetHeader tweet={enrichedTweet} />
             <TweetBody tweet={enrichedTweet} />
             <TweetMedia tweet={enrichedTweet} />
         </div>
-    );
-};
-
-/**
- * TweetCard — Server Component (RSC).
- * Fetches the tweet server-side via react-tweet/api, no CORS issues, no client JS needed.
- */
-export const TweetCard = async ({
-    id,
-    components,
-    fallback = <TweetSkeleton />,
-    onError,
-    ...props
-}: TweetProps & {
-    className?: string;
-}) => {
-    const tweet = id
-        ? await getTweet(id).catch(err => {
-              if (onError) {
-                  onError(err);
-              } else {
-                  console.error(err);
-              }
-          })
-        : undefined;
-
-    if (!tweet) {
-        const NotFound = components?.TweetNotFound ?? TweetNotFound;
-        return <NotFound {...props} />;
-    }
-
-    return (
-        <Suspense fallback={fallback}>
-            <MagicTweet tweet={tweet} {...props} />
-        </Suspense>
     );
 };
