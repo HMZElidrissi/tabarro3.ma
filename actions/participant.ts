@@ -1,6 +1,13 @@
 'use server';
 
+import { randomBytes } from 'crypto';
 import { prisma } from '@/lib/prisma';
+import { emailSchema } from '@/lib/email';
+import {
+    findUserByEmail,
+    isDuplicateEmailError,
+    revokeEmailTokens,
+} from '@/lib/users';
 import { validatedActionWithUser } from '@/auth/middleware';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
@@ -10,7 +17,7 @@ import { isValidMoroccanPhone, normalizeMoroccanPhone } from '@/lib/utils';
 
 const ParticipantSchema = z.object({
     name: z.string().min(1),
-    email: z.string().email(),
+    email: emailSchema,
     phone: z
         .string()
         .optional()
@@ -143,9 +150,7 @@ export const createParticipant = validatedActionWithUser(
             return { error: 'Not authorized' };
         }
 
-        const existingUser = await prisma.user.findUnique({
-            where: { email: data.email },
-        });
+        const existingUser = await findUserByEmail(data.email);
 
         if (existingUser) {
             return { error: 'Participant with this email already exists' };
@@ -159,12 +164,19 @@ export const createParticipant = validatedActionWithUser(
                         ? normalizeMoroccanPhone(data.phone)
                         : data.phone,
                     role: 'PARTICIPANT',
-                    passwordHash: await hashPassword(data.email),
+                    // Random and never shown: the participant sets their own
+                    // with "forgot password".
+                    passwordHash: await hashPassword(
+                        randomBytes(32).toString('hex'),
+                    ),
                 },
             });
             revalidatePath('/dashboard/participants');
             return { success: 'Participant created successfully' };
         } catch (error) {
+            if (isDuplicateEmailError(error)) {
+                return { error: 'Participant with this email already exists' };
+            }
             return {
                 error:
                     error instanceof Error
@@ -184,18 +196,44 @@ export const updateParticipant = validatedActionWithUser(
 
         try {
             const { id, ...updateData } = data;
-            await prisma.user.update({
+            const current = await prisma.user.findUnique({
                 where: { id },
-                data: {
-                    ...updateData,
-                    phone: updateData.phone
-                        ? normalizeMoroccanPhone(updateData.phone)
-                        : updateData.phone,
-                },
+                select: { email: true },
             });
+            if (!current) return { error: 'Participant not found' };
+
+            const emailChanged =
+                current.email.toLowerCase() !== updateData.email;
+            if (emailChanged) {
+                const owner = await findUserByEmail(updateData.email);
+                if (owner) {
+                    return {
+                        error: 'Participant with this email already exists',
+                    };
+                }
+            }
+
+            await prisma.$transaction([
+                prisma.user.update({
+                    where: { id },
+                    data: {
+                        ...updateData,
+                        // Unchanged addresses keep their stored casing.
+                        email: emailChanged ? updateData.email : current.email,
+                        ...(emailChanged && { emailVerifiedAt: null }),
+                        phone: updateData.phone
+                            ? normalizeMoroccanPhone(updateData.phone)
+                            : updateData.phone,
+                    },
+                }),
+                ...(emailChanged ? revokeEmailTokens(id) : []),
+            ]);
             revalidatePath('/dashboard/participants');
             return { success: 'Participant updated successfully' };
         } catch (error) {
+            if (isDuplicateEmailError(error)) {
+                return { error: 'Participant with this email already exists' };
+            }
             return {
                 error:
                     error instanceof Error

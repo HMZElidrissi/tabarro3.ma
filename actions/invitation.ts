@@ -3,6 +3,8 @@
 import { z } from 'zod';
 import { validatedAction, validatedActionWithUser } from '@/auth/middleware';
 import { prisma } from '@/lib/prisma';
+import { emailSchema } from '@/lib/email';
+import { findUserByEmail, isDuplicateEmailError } from '@/lib/users';
 import { hashPassword, setSession } from '@/auth/session';
 import { getClientInfo } from '@/lib/ip';
 import {
@@ -26,7 +28,7 @@ const acceptInvitationSchema = z.object({
 });
 
 const inviteUserSchema = z.object({
-    email: z.string().email('Invalid email address'),
+    email: emailSchema,
     role: z.enum([Role.ADMIN, Role.ORGANIZATION]),
 });
 
@@ -63,9 +65,9 @@ export const acceptInvitation = validatedAction(
         }
 
         // Check if email is already registered
-        const existingUser = await prisma.user.findUnique({
-            where: { email: invitation.email },
-        });
+        // Invitations sent before emails were normalized may be mixed case.
+        const email = invitation.email.toLowerCase();
+        const existingUser = await findUserByEmail(email);
 
         if (existingUser) {
             return { error: 'This email is already registered.' };
@@ -74,25 +76,31 @@ export const acceptInvitation = validatedAction(
         const passwordHash = await hashPassword(password);
 
         // Create new user and mark invitation as accepted in a transaction
-        const createdUser = await prisma.$transaction(async tx => {
-            const user = await tx.user.create({
-                data: {
-                    name,
-                    email: invitation.email,
-                    passwordHash,
-                    phone: phone ? normalizeMoroccanPhone(phone) : phone,
-                    cityId,
-                    role: invitation.role,
-                },
-            });
+        let createdUser;
+        try {
+            createdUser = await prisma.$transaction(async tx => {
+                const user = await tx.user.create({
+                    data: {
+                        name,
+                        email,
+                        passwordHash,
+                        phone: phone ? normalizeMoroccanPhone(phone) : phone,
+                        cityId,
+                        role: invitation.role,
+                    },
+                });
 
-            await tx.invitation.update({
-                where: { id: invitation.id },
-                data: { status: 'accepted' },
-            });
+                await tx.invitation.update({
+                    where: { id: invitation.id },
+                    data: { status: 'accepted' },
+                });
 
-            return user;
-        });
+                return user;
+            });
+        } catch (error) {
+            if (!isDuplicateEmailError(error)) throw error;
+            return { error: 'This email is already registered.' };
+        }
 
         const clientInfo = await getClientInfo();
         const ipAddress = clientInfo?.basic?.ip || 'Unknown';
@@ -121,9 +129,7 @@ export const inviteUser = validatedActionWithUser(
         }
 
         // Check if email already exists
-        const existingUser = await prisma.user.findUnique({
-            where: { email },
-        });
+        const existingUser = await findUserByEmail(email);
 
         if (existingUser) {
             return { error: 'User with this email already exists' };

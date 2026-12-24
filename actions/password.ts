@@ -6,6 +6,8 @@ import { comparePasswords, hashPassword } from '@/auth/session';
 import { getClientInfo } from '@/lib/ip';
 import { logActivity } from '@/lib/utils';
 import { prisma } from '@/lib/prisma';
+import { emailSchema } from '@/lib/email';
+import { findUsersByEmail } from '@/lib/users';
 import { ActivityType } from '@/types/enums';
 import rateLimit from '@/lib/rate-limit';
 import { nanoid } from 'nanoid';
@@ -25,7 +27,7 @@ const updatePasswordSchema = z
     });
 
 const forgotPasswordSchema = z.object({
-    email: z.string().email('Please enter a valid email address'),
+    email: emailSchema,
 });
 
 const resetPasswordSchema = z
@@ -104,12 +106,9 @@ export const forgotPassword = validatedAction(
         }
 
         // Find user
-        const user = await prisma.user.findUnique({
-            where: {
-                email,
-                deletedAt: null, // Only allow reset for active users
-            },
-        });
+        const user = (await findUsersByEmail(email)).find(
+            u => !u.deletedAt, // Only allow reset for active users
+        );
 
         if (!user) {
             // Don't reveal if user exists or not for security
@@ -140,7 +139,11 @@ export const forgotPassword = validatedAction(
             },
         });
 
-        await sendPasswordResetEmail(email, token, user.notificationLanguage);
+        await sendPasswordResetEmail(
+            user.email,
+            token,
+            user.notificationLanguage,
+        );
 
         // Log activity
         await logActivity(

@@ -3,27 +3,23 @@
 import { z } from 'zod';
 import { validatedAction } from '@/auth/middleware';
 import { prisma } from '@/lib/prisma';
+import { emailSchema } from '@/lib/email';
+import { findUsersByEmail } from '@/lib/users';
 import { sendVerificationEmail } from '@/lib/mail';
 import { getDictionary } from '@/i18n/get-dictionary';
 import { nanoid } from 'nanoid';
 
 const resendSchema = z.object({
-    email: z.string().email().min(3).max(255),
+    email: emailSchema,
 });
 
 export const resendVerification = validatedAction(resendSchema, async data => {
     const { email } = data;
     const dict = await getDictionary();
 
-    const user = await prisma.user.findFirst({
-        where: {
-            email: {
-                equals: email,
-                mode: 'insensitive',
-            },
-            deletedAt: null,
-        },
-    });
+    const users = (await findUsersByEmail(email)).filter(u => !u.deletedAt);
+    // With case duplicates, the unverified account is the one asking.
+    const user = users.find(u => !u.emailVerifiedAt) ?? users[0];
 
     // Always return the same success message to prevent email enumeration
     if (!user) {

@@ -6,6 +6,14 @@ import { getClientInfo } from '@/lib/ip';
 import { logActivity } from '@/lib/utils';
 import { ActivityType } from '@/types/enums';
 import { prisma } from '@/lib/prisma';
+import { emailSchema } from '@/lib/email';
+import {
+    findUserByEmail,
+    isDuplicateEmailError,
+    revokeEmailTokens,
+} from '@/lib/users';
+import { sendVerificationEmail } from '@/lib/mail';
+import { nanoid } from 'nanoid';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
@@ -16,7 +24,7 @@ const NOTIFICATION_LANGUAGES = ['fr', 'en', 'ar'] as const;
 
 const updateAccountSchema = z.object({
     name: z.string().min(1, 'Name is required').max(100),
-    email: z.string().email('Invalid email address'),
+    email: emailSchema,
     notificationLanguage: z.enum(NOTIFICATION_LANGUAGES).optional(),
 });
 
@@ -49,25 +57,72 @@ export const updateAccount = validatedActionWithUser(
         const { name, email, notificationLanguage } = data;
         const ipAddress = (await getClientInfo()).basic.ip;
 
+        const emailChanged = user.email.toLowerCase() !== email;
+        const taken = {
+            error: 'This email is already used by another account',
+        };
+        if (emailChanged && (await findUserByEmail(email))) return taken;
+
         const updateData: {
             name: string;
-            email: string;
+            email?: string;
+            emailVerifiedAt?: null;
             notificationLanguage?: string;
         } = {
             name,
-            email,
         };
+        if (emailChanged) {
+            updateData.email = email;
+            updateData.emailVerifiedAt = null;
+        }
         if (notificationLanguage != null) {
             updateData.notificationLanguage = notificationLanguage;
         }
 
-        await Promise.all([
-            prisma.user.update({
-                where: { id: user.id },
-                data: updateData,
-            }),
-            logActivity(user.id, ActivityType.UPDATE_ACCOUNT, ipAddress),
-        ]);
+        const token = nanoid(32);
+        const expiresAt = new Date();
+        expiresAt.setHours(expiresAt.getHours() + 24);
+
+        try {
+            await prisma.$transaction([
+                prisma.user.update({
+                    where: { id: user.id },
+                    data: updateData,
+                }),
+                ...(emailChanged
+                    ? [
+                          ...revokeEmailTokens(user.id),
+                          prisma.emailVerification.create({
+                              data: { userId: user.id, token, expiresAt },
+                          }),
+                      ]
+                    : []),
+            ]);
+        } catch (error) {
+            if (isDuplicateEmailError(error)) return taken;
+            throw error;
+        }
+
+        await logActivity(user.id, ActivityType.UPDATE_ACCOUNT, ipAddress);
+
+        if (emailChanged) {
+            try {
+                await sendVerificationEmail(
+                    email,
+                    token,
+                    notificationLanguage ?? user.notificationLanguage,
+                );
+            } catch (error) {
+                console.error('Error sending verification email:', error);
+                return {
+                    error: 'Email changed, but the verification message could not be sent. You can request a new one when you next sign in.',
+                };
+            }
+            return {
+                success:
+                    'Account updated. Check your new inbox to verify the address before your next sign-in.',
+            };
+        }
 
         return {
             success:
